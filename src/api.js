@@ -24,9 +24,10 @@ export async function fetchCategories(signal) {
   return payload.categories || []
 }
 
-export async function fetchHistory({ limit = 20, skip = 0, category, signal } = {}) {
+export async function fetchHistory({ limit = 20, skip = 0, category, query, signal } = {}) {
   const params = new URLSearchParams({ limit: String(limit), skip: String(skip) })
   if (category) params.set('category', category)
+  if (query) params.set('q', query)
 
   const response = await fetch(`${API_ROOT}/api/facts/history?${params}`, {
     headers: { Accept: 'application/json' },

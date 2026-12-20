@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchFact, getFactStatus, waitForFact, shouldPollImages, enrichCountryPhotos } from './api.js'
+import { fetchHistory, fetchFact, getFactStatus, waitForFact, shouldPollImages, enrichCountryPhotos } from './api.js'
 
 const target = { category: 'space', topic: 'An archived discovery', generated_at: '2026-10-21T01:00:00Z' }
 const params = () => new URLSearchParams({ category: target.category, topic: target.topic, at: target.generated_at })
@@ -134,4 +134,16 @@ test('leaving a country article cancels optional photo polling',async t=>{
 test('generation responses retain the archive hash needed for optional photo enrichment',async t=>{
   t.mock.method(globalThis,'fetch',async()=>response({status:'completed',data:{content_hash:'archive-hash',fact:{article_type:'country_profile'}}}))
   assert.equal((await getFactStatus('job',new AbortController().signal)).data.fact.content_hash,'archive-hash')
+})
+
+test('related searches retain category, literal topic and pagination', async (t) => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    const query = new URL(url, 'https://example.test').searchParams
+    assert.equal(query.get('q'), 'Supply & demand')
+    assert.equal(query.get('category'), 'economics')
+    assert.equal(query.get('skip'), '20')
+    return response({ facts: [target] })
+  })
+  const result = await fetchHistory({ category: 'economics', query: 'Supply & demand', skip: 20 })
+  assert.deepEqual(result.facts, [target])
 })

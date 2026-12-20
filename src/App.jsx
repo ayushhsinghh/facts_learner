@@ -8,6 +8,7 @@ import { usePageScroll } from './usePageScroll.js'
 import SearchRitual from './SearchRitual.jsx'
 import { WellnessContent } from './WellnessView.jsx'
 import { WELLNESS_CATEGORIES, asList } from './wellness.js'
+import LearningReader, { learningFor } from './LearningReader.jsx'
 import PhysicsLesson from './PhysicsLesson.jsx'
 import { hasPhysicsLesson } from './physics.js'
 import BiologyLesson from './BiologyLesson.jsx'
@@ -609,35 +610,42 @@ function DiscoveriesPage({ categories, cache, rememberFact }) {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const category = params.get('category') || ''
-  const searchQuery = params.get('q') || ''
-  const [data, setData] = useState({ category, facts: [], state: 'loading', error: '', hasMore: false })
-  const current = data.category === category ? data : { facts: [], state: 'loading', error: '', hasMore: false }
-  const { facts, state, error, hasMore } = current
+  const searchQuery = (params.get('q') || '').slice(0, 100)
+  const cacheKey = archiveUrl(category, searchQuery.trim())
+  const [data, setData] = useState(null)
+  const { facts, state, error, hasMore } = data?.key === cacheKey
+    ? data : { facts: [], state: 'loading', error: '', hasMore: false }
   const requestRef = useRef(null)
   const pageRef = usePageScroll(state !== 'loading')
 
   useEffect(() => {
-    const cached = cache.get(category)
-    if (cached) setData({ ...cached, category, state: 'ready', error: '' })
-    else loadHistory()
-    return () => requestRef.current?.abort()
-  }, [category, cache])
+    const cached = cache.get(cacheKey)
+    if (cached) {
+      setData({ ...cached, key: cacheKey, state: 'ready', error: '' })
+    }
+    const timer = cached ? null : setTimeout(() => loadHistory(), searchQuery.trim() ? 220 : 0)
+    return () => {
+      clearTimeout(timer)
+      requestRef.current?.abort()
+    }
+  }, [cacheKey, cache])
 
   async function loadHistory(append = false) {
     requestRef.current?.abort()
     const controller = new AbortController()
     requestRef.current = controller
-    const existing = append ? cache.get(category)?.facts || [] : []
-    setData({ category, facts: existing, state: append ? 'loading-more' : 'loading', error: '', hasMore: append })
+    const existing = append ? cache.get(cacheKey)?.facts || [] : []
+    setData({ key: cacheKey, facts: existing, state: append ? 'loading-more' : 'loading', error: '', hasMore: append })
     try {
-      const result = await fetchHistory({ limit: 20, skip: existing.length, category, signal: controller.signal })
+      const result = await fetchHistory({ limit: 20, skip: existing.length, category, query: searchQuery.trim(), signal: controller.signal })
       if (controller.signal.aborted) return
       const updated = { facts: [...existing, ...result.facts], hasMore: result.facts.length === 20 }
-      cache.set(category, updated)
-      setData({ ...updated, category, state: 'ready', error: '' })
+      if (cache.size >= 20 && !cache.has(cacheKey)) cache.delete(cache.keys().next().value)
+      cache.set(cacheKey, updated)
+      setData({ ...updated, key: cacheKey, state: 'ready', error: '' })
     } catch (error) {
-      if (error.name === 'AbortError') return
-      setData({ category, facts: existing, state: existing.length ? 'ready' : 'error', error: error.message, hasMore: append })
+      if (controller.signal.aborted) return
+      setData({ key: cacheKey, facts: existing, state: existing.length ? 'ready' : 'error', error: error.message, hasMore: append })
     }
   }
 
@@ -648,15 +656,6 @@ function DiscoveriesPage({ categories, cache, rememberFact }) {
   function setSearchQuery(value) {
     setParams(new URLSearchParams(archiveUrl(category, value).split('?')[1] || ''), { replace: true, state: location.state })
   }
-
-  const filteredFacts = facts.filter((fact) => {
-    if (!searchQuery) return true
-    const q = searchQuery.toLowerCase()
-    return (
-      (fact.topic || '').toLowerCase().includes(q) ||
-      (fact.headline_fact || '').toLowerCase().includes(q)
-    )
-  })
 
   return (
     <main className="history-overlay is-open discoveries-page" ref={pageRef}>
@@ -674,10 +673,10 @@ function DiscoveriesPage({ categories, cache, rememberFact }) {
             <input
               id="history-search"
               type="text"
-              placeholder="Search loaded discoveries…"
+              placeholder="Search all discoveries…"
+              maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              disabled={state === 'loading' || state === 'loading-more'}
             />
             <span className="search-icon"><SearchIcon /></span>
           </div>
@@ -707,14 +706,14 @@ function DiscoveriesPage({ categories, cache, rememberFact }) {
             </div>
           )}
 
-          {state === 'ready' && filteredFacts.length === 0 && facts.length > 0 && (
+          {state === 'ready' && facts.length === 0 && searchQuery.trim() && (
             <div className="history-message">
               <p>No facts match your search.</p>
               <button type="button" onClick={() => setSearchQuery('')}>Clear search</button>
             </div>
           )}
 
-          {state === 'ready' && facts.length === 0 && (
+          {state === 'ready' && facts.length === 0 && !searchQuery.trim() && (
             <div className="history-message">
               <p>{category ? `No ${formatCategory(category)} facts have been discovered yet.` : 'No facts have been discovered yet.'}</p>
               {category
@@ -723,9 +722,9 @@ function DiscoveriesPage({ categories, cache, rememberFact }) {
             </div>
           )}
 
-          {filteredFacts.length > 0 && (
+          {facts.length > 0 && (
             <div className="history-grid">
-              {filteredFacts.map((item, index) => {
+              {facts.map((item, index) => {
                 const generatedAt = item.generated_at ? new Date(item.generated_at) : null
                 const readableDate = generatedAt && !Number.isNaN(generatedAt.valueOf())
                   ? historyDate.format(generatedAt)
@@ -901,6 +900,7 @@ function FactView({ fact, onReset, onBack }) {
   const isEconomicsLesson = hasEconomicsLesson(fact)
   const isTechnologyLesson = hasTechnologyLesson(fact)
   const isCountryProfile = hasCountryProfile(fact)
+  const learning = isPhysicsLesson || isEconomicsLesson || isHistoryLesson ? learningFor(fact) : null
   const countryVisual = useCountryVisual(fact)
   const explanationFirst = isIndianDiet || isTraining
   const storyText = fact.detailed_explanation
@@ -1115,14 +1115,14 @@ function FactView({ fact, onReset, onBack }) {
         <div className="fact-hero-content">
           {isCountryProfile && <CountryFlag identity={fact.country_profile.identity} />}
           <NarratedHeading as="h1" narrationId="headline" narration={narration} targetRef={heroRef}>{isCountryProfile ? fact.country_profile.identity.name : isIndianPoliticsLesson ? fact.indian_politics_lesson.identity.name : isHistoryLesson ? fact.history_lesson.identity.name : isCultureLesson ? fact.culture_lesson.identity.name : isDrinksLesson ? fact.drinks_lesson.identity.name : isNatureLesson ? fact.nature_lesson.identity.name : isAgricultureLesson ? fact.agriculture_lesson.identity.name : isEconomicsLesson ? fact.economics_lesson.identity.name : isTechnologyLesson ? fact.technology_lesson.identity.name : isGeographyLesson ? fact.geography_lesson.identity.name : isFashionLesson ? fact.fashion_lesson.identity.name : isFoodLesson ? fact.food_lesson.identity.name : fact.topic}</NarratedHeading>
-          <p data-narration-content>{isIndianPoliticsLesson ? fact.indian_politics_lesson.hook : isHistoryLesson ? fact.history_lesson.hook : isCultureLesson ? fact.culture_lesson.hook : isDrinksLesson ? fact.drinks_lesson.hook : isNatureLesson ? fact.nature_lesson.hook : isAgricultureLesson ? fact.agriculture_lesson.hook : isEconomicsLesson ? fact.economics_lesson.hook : isTechnologyLesson ? fact.technology_lesson.hook : isGeographyLesson ? fact.geography_lesson.hook : isFashionLesson ? fact.fashion_lesson.hook : isFoodLesson ? fact.food_lesson.hook : fact.headline_fact}</p>
+          <p data-narration-content>{learning && isPhysicsLesson ? fact.physics_lesson.question : isIndianPoliticsLesson ? fact.indian_politics_lesson.hook : isHistoryLesson ? fact.history_lesson.hook : isCultureLesson ? fact.culture_lesson.hook : isDrinksLesson ? fact.drinks_lesson.hook : isNatureLesson ? fact.nature_lesson.hook : isAgricultureLesson ? fact.agriculture_lesson.hook : isEconomicsLesson ? fact.economics_lesson.hook : isTechnologyLesson ? fact.technology_lesson.hook : isGeographyLesson ? fact.geography_lesson.hook : isFashionLesson ? fact.fashion_lesson.hook : isFoodLesson ? fact.food_lesson.hook : fact.headline_fact}</p>
           <Meta fact={fact} />
           {isCountryProfile && <PhotoCredit credit={countryVisual.asset?.credit} />}
           {(isIndiaLesson || isFoodLesson || isFashionLesson || isGeographyLesson || isTechnologyLesson || isEconomicsLesson || isAgricultureLesson || isNatureLesson || isDrinksLesson || isCultureLesson || isHistoryLesson || isIndianPoliticsLesson) && <PhotoCredit credit={fact.image_credits?.cover} />}
         </div>
       </header>
 
-      <nav className="reading-nav" aria-label="On this page">
+      {!learning && <nav className="reading-nav" aria-label="On this page">
         <div className="reading-nav-glass">
           {isDrinksLesson&&<a href="#drinks-opening">Opening</a>}
           <a href="#overview">{isCountryProfile?'Start here':isDrinksLesson?'Meet the drink':'Overview'}</a>
@@ -1236,10 +1236,12 @@ function FactView({ fact, onReset, onBack }) {
           {fact.learning_takeaways?.length > 0 && <a href="#remember">Remember</a>}
           </>}
         </div>
-      </nav>
+      </nav>}
 
       <div className="fact-body">
-        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
+        <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
+          onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}>
+        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
         <section className="fact-overview" id="overview" ref={overviewRef}>
           <NarratedHeading narrationId="overview" narration={narration} targetRef={overviewRef}>The short version</NarratedHeading>
           <MarkdownContent narration={narration}>{fact.summary || fact.headline_fact}</MarkdownContent>
@@ -1408,6 +1410,7 @@ function FactView({ fact, onReset, onBack }) {
 
         </>}
 
+        </LearningReader>
         {hasTaxonomy && (
           <section className="fact-taxonomy" aria-label="Fact classification">
             {fact.tags?.length > 0 && (
@@ -1509,6 +1512,7 @@ function EvidenceCard({ item, fact }) {
 }
 
 function MythBusterView({ fact, onReset, onBack }) {
+  const learning = learningFor(fact)
   const articleRef = useRef(null)
   const heroRef = useRef(null)
   const mythTruthRef = useRef(null)
@@ -1656,25 +1660,25 @@ function MythBusterView({ fact, onReset, onBack }) {
         </span>
         <div className="fact-nav-actions">
           <button type="button" onClick={onBack}>Back</button>
-          <button type="button" onClick={leaveFact}>Bust another myth</button>
+          <button type="button" onClick={leaveFact}>{learning ? 'Explore another claim' : 'Bust another myth'}</button>
         </div>
       </nav>
 
       <header className="fact-hero mythbuster-hero" id="myth-top" ref={heroRef}>
         {fact.images?.cover && <div className="fact-hero-bg" style={{ backgroundImage: `url(${fact.images.cover})` }} />}
         <div className="fact-hero-content mythbuster-hero-content">
-          <p className="myth-statement-label">Myth under review</p>
+          <p className="myth-statement-label">{learning ? 'Claim under review' : 'Myth under review'}</p>
           <h1 className="mythbuster-title" data-narration-content>{fact.topic}</h1>
           {mythText && mythText !== fact.topic && (
             <p className="myth-statement-text" data-narration-content>“{mythText}”</p>
           )}
-          {fact.verdict && <VerdictBadge verdict={fact.verdict} confidence={fact.verdict_confidence} />}
-          {fact.headline_fact && <p className="mythbuster-headline" data-narration-content>{fact.headline_fact}</p>}
+          {!learning && fact.verdict && <VerdictBadge verdict={fact.verdict} confidence={fact.verdict_confidence} />}
+          {!learning && fact.headline_fact && <p className="mythbuster-headline" data-narration-content>{fact.headline_fact}</p>}
           <Meta fact={fact} />
         </div>
       </header>
 
-      <nav className="reading-nav mythbuster-reading-nav" aria-label="On this page">
+      {!learning && <nav className="reading-nav mythbuster-reading-nav" aria-label="On this page">
         <div className="reading-nav-glass">
           <a href="#myth-truth">Myth vs Truth</a>
           {fact.did_you_know && <a href="#myth-context">Context</a>}
@@ -1682,20 +1686,24 @@ function MythBusterView({ fact, onReset, onBack }) {
           {hasExplore && <a href="#mb-explore">Explore deeper</a>}
           {hasTimeline && <a href="#myth-timeline">Timeline</a>}
         </div>
-      </nav>
+      </nav>}
 
       <div className="fact-body mythbuster-body">
+        <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
+          onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}
+          verdict={learning && <VerdictBadge verdict={fact.verdict} confidence={fact.verdict_confidence} />}
+          evidence={hasEvidence && fact.debunk_evidence.map((item, i) => <EvidenceCard key={i} item={item} fact={fact} />)}>
         {/* Myth vs Truth */}
         <section className="mb-myth-truth-section" id="myth-truth" ref={mythTruthRef}>
-          <NarratedHeading narrationId="myth-truth" narration={narration} targetRef={mythTruthRef}>The myth vs the truth</NarratedHeading>
+          <NarratedHeading narrationId="myth-truth" narration={narration} targetRef={mythTruthRef}>{learning ? 'The claim and the evidence' : 'The myth vs the truth'}</NarratedHeading>
           <div className="mb-comparison">
             <div className="mb-side mb-myth-side">
-              <span className="mb-side-label mb-side-myth">The Myth</span>
+              <span className="mb-side-label mb-side-myth">{learning ? 'The claim' : 'The Myth'}</span>
               <ArticleImages fact={fact} slot="myth_visual" onOpenImage={setEnlargedImage} />
               <MarkdownContent narration={narration}>{mythText}</MarkdownContent>
             </div>
             <div className="mb-side mb-truth-side">
-              <span className="mb-side-label mb-side-truth">The Truth</span>
+              <span className="mb-side-label mb-side-truth">{learning ? 'What we know' : 'The Truth'}</span>
               <ArticleImages fact={fact} slot="truth_visual" onOpenImage={setEnlargedImage} />
               <MarkdownContent narration={narration}>{truthText}</MarkdownContent>
             </div>
@@ -1722,7 +1730,7 @@ function MythBusterView({ fact, onReset, onBack }) {
         {fact.spread_psychology && (
           <section className="mb-psychology-section" id="psychology" ref={psychologyRef}>
             <div className="section-intro">
-              <NarratedHeading narrationId="psychology" narration={narration} targetRef={psychologyRef}>Why you believed it</NarratedHeading>
+              <NarratedHeading narrationId="psychology" narration={narration} targetRef={psychologyRef}>{learning ? 'Why the claim spreads' : 'Why you believed it'}</NarratedHeading>
               <p data-narration-content>The cognitive biases at work.</p>
             </div>
             <MarkdownContent narration={narration} standalone>{fact.spread_psychology}</MarkdownContent>
@@ -1730,7 +1738,7 @@ function MythBusterView({ fact, onReset, onBack }) {
         )}
 
         {/* Evidence */}
-        {hasEvidence && (
+        {!learning && hasEvidence && (
           <section className="mb-evidence-section" id="evidence" ref={evidenceRef}>
             <div className="section-intro">
               <NarratedHeading narrationId="evidence" narration={narration} targetRef={evidenceRef}>The evidence</NarratedHeading>
@@ -1870,8 +1878,9 @@ function MythBusterView({ fact, onReset, onBack }) {
           </section>
         )}
 
+        </LearningReader>
         {/* Takeaways */}
-        {fact.learning_takeaways?.length > 0 && (
+        {!learning && fact.learning_takeaways?.length > 0 && (
           <section className="takeaway-section mb-takeaways" id="mb-remember" ref={takeawaysRef}>
             <div className="section-intro">
               <NarratedHeading narrationId="mb-takeaways" narration={narration} targetRef={takeawaysRef}>Critical thinking takeaways</NarratedHeading>
@@ -1929,8 +1938,8 @@ function MythBusterView({ fact, onReset, onBack }) {
         <ImageStatus fact={fact} />
         <footer className="fact-end mythbuster-end">
           <span aria-hidden="true" />
-          <p>Every myth busted is a step toward clearer thinking.</p>
-          <button type="button" onClick={leaveFact}>Bust another myth <ArrowIcon /></button>
+          <p>{learning ? 'What evidence would change your mind?' : 'Every myth busted is a step toward clearer thinking.'}</p>
+          <button type="button" onClick={leaveFact}>{learning ? 'Explore another claim' : 'Bust another myth'} <ArrowIcon /></button>
         </footer>
         <span className="sr-only" role="status" aria-live="polite">{narrationState.error}</span>
       </div>
@@ -2164,6 +2173,7 @@ export default function App() {
       if (!result.data?.fact) throw new Error('The search completed, but no readable fact returned.')
       if (controller.signal.aborted) return
       const fact = result.data.fact
+      archiveCache.current.clear()
       rememberFact(fact)
       factCache.current.set(factUrl(fact, job.job_id), fact)
       setStatus('idle')

@@ -19,7 +19,7 @@ function Photo({image,onOpenImage,onFailure}){
 const recordTypes={contemporary:'Record from the time',later_memory:'Later recollection',later_depiction:'Later depiction'}
 const indiaTypes={contemporary_context:'At the same time',documented_impact:'Documented impact',indirect_effect:'An indirect effect'}
 const legacyTypes={direct_continuity:'A continuing legacy',indirect_influence:'A later influence',commemoration:'How it is remembered'}
-export default function HistoryLesson({fact,narration,Heading,MarkdownContent,onOpenImage}){
+export default function HistoryLesson({ sharedLearning = false, fact,narration,Heading,MarkdownContent,onOpenImage}){
  const l=fact.history_lesson,props={Heading,narration},[failed,setFailed]=useState(()=>new Set())
  const text=v=><MarkdownContent narration={narration} standalone={false}>{v}</MarkdownContent>
  const images=(section,entry=null)=>historyPhotos(fact,section,entry).filter(p=>!failed.has(p.url))
@@ -45,6 +45,8 @@ export default function HistoryLesson({fact,narration,Heading,MarkdownContent,on
   <Section {...props} id="history-consequences" title="What changed, and for whom?"><h3 data-narration-content>The immediate result</h3>{text(l.outcome.immediate_result)}<h3 data-narration-content>Why this moment stands out</h3>{text(l.outcome.why_distinctive)}{l.consequences.map(p=><div className="history-entry" key={p.id}><h3 data-narration-content>{p.title}</h3><p className="physics-note" data-narration-content>{p.place_and_period}</p>{text(p.change)}{text(p.causal_connection)}{photos('consequences',p.id)}</div>)}{photos('consequences')}</Section>
   <Section {...props} id="history-legacy" title="Where the past remains visible">{l.legacy.map(p=><div className="history-entry" key={p.id}><h3 data-narration-content>{p.title}</h3><p className="history-context" data-narration-content>{legacyTypes[p.relationship]} · {p.place}</p>{text(p.trace)}{text(p.explanation)}{photos('legacy',p.id)}</div>)}{photos('legacy')}</Section>
   {scenes.length>0&&<Section {...props} id="history-photographs" title="The places today"><p className="physics-note" data-narration-content>Present-day photographs of the places and material setting discussed in this lesson.</p><CountryCarousel images={scenes} label="Present-day places connected with the historical setting" onOpenImage={onOpenImage}/></Section>}
-  <Section {...props} id="remember" title="Keep the story in mind"><ul>{l.takeaways.map(p=><li data-narration-content key={p}>{p}</li>)}</ul>{l.knowledge_checks.map((p,index)=><div className="physics-check" key={index}><h3 data-narration-content>{p.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(p.answer)}{text(p.explanation)}</details></div>)}<div className="physics-next"><h3 data-narration-content>Follow another thread</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('history',topic)}>{topic}</Link></li>)}</ul></div></Section>
+    {!sharedLearning && <>
+    <Section {...props} id="remember" title="Keep the story in mind"><ul>{l.takeaways.map(p=><li data-narration-content key={p}>{p}</li>)}</ul>{l.knowledge_checks.map((p,index)=><div className="physics-check" key={index}><h3 data-narration-content>{p.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(p.answer)}{text(p.explanation)}</details></div>)}<div className="physics-next"><h3 data-narration-content>Follow another thread</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('history',topic)}>{topic}</Link></li>)}</ul></div></Section>
+    </>}
  </div>
 }

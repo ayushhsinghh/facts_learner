@@ -17,7 +17,7 @@ function Photo({ image, onOpenImage }) {
   if (failed) return null
   return <figure className="economics-photograph"><button type="button" aria-label={`Enlarge photograph: ${image.caption}`} onClick={() => onOpenImage(image)}><img src={image.url} alt={image.alt} loading="lazy" decoding="async" onError={() => setFailed(true)}/></button><figcaption>{image.credit?.popular_pick&&<span>Popular on Unsplash · </span>}{image.caption}<PhotoCredit credit={image.credit}/></figcaption></figure>
 }
-export default function EconomicsLesson({ fact, narration, Heading, MarkdownContent, onOpenImage }) {
+export default function EconomicsLesson({ sharedLearning = false, fact, narration, Heading, MarkdownContent, onOpenImage }) {
   const l = fact.economics_lesson, e = l.worked_example, m = l.mechanism, props = { Heading, narration }
   const actors = new Map(m.actors.map(a => [a.id, a]))
   const amounts = new Map([...e.values.map(v => [v.id, { ...v, amount: v.value }]), ...e.calculations.map(c => [c.id, { ...c, amount: c.result }])])
@@ -55,7 +55,9 @@ export default function EconomicsLesson({ fact, narration, Heading, MarkdownCont
       {l.optional_depth.length > 0 && <div className="economics-explanation"><h3>A little more detail</h3>{l.optional_depth.map((item, i) => <details className="physics-details" key={i}><summary>{item.title}</summary>{text(item.explanation)}</details>)}</div>}
     </Section>
     {scenes.length > 0 && <Section {...props} id="economics-photographs" title="See the idea in everyday life">{scenes.length === 1 ? <Photo image={scenes[0]} onOpenImage={onOpenImage}/> : <CountryCarousel images={scenes} label="Photographs of the lesson’s settings and processes" onOpenImage={onOpenImage}/>}</Section>}
-    <Section {...props} id="economics-check" title="Check your understanding">{l.knowledge_checks.map((item, i) => <div className="physics-check" key={i}><h3 data-narration-content>{item.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(item.answer)}{text(item.explanation)}</details></div>)}</Section>
-    <Section {...props} id="remember" title="Keep the main idea">{bullets(l.takeaways)}<div className="physics-next"><h3>Keep exploring</h3><ul>{l.related_topics.map(topic => <li key={topic}><Link to={archiveUrl('economics', topic)}>{topic}</Link></li>)}</ul></div></Section>
+    {!sharedLearning && <>
+      <Section {...props} id="economics-check" title="Check your understanding">{l.knowledge_checks.map((item, i) => <div className="physics-check" key={i}><h3 data-narration-content>{item.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(item.answer)}{text(item.explanation)}</details></div>)}</Section>
+      <Section {...props} id="remember" title="Keep the main idea">{bullets(l.takeaways)}<div className="physics-next"><h3>Keep exploring</h3><ul>{l.related_topics.map(topic => <li key={topic}><Link to={archiveUrl('economics', topic)}>{topic}</Link></li>)}</ul></div></Section>
+    </>}
   </div>
 }
