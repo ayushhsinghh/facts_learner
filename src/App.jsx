@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { Link, Route, Routes, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { fetchCategories, fetchFact, fetchHistory, getFactStatus, startFact, waitForFact, shouldPollImages, enrichCountryPhotos } from './api.js'
 import { archiveUrl, factUrl, matchesFact } from './navigation.js'
 import { EvidenceReferences, referenceCount, ImageStatus } from './Evidence.jsx'
@@ -8,7 +8,6 @@ import { usePageScroll } from './usePageScroll.js'
 import SearchRitual from './SearchRitual.jsx'
 import { WellnessContent } from './WellnessView.jsx'
 import { WELLNESS_CATEGORIES, asList } from './wellness.js'
-import Atlas from './Atlas.jsx'
 import LearningReader, { learningFor } from './LearningReader.jsx'
 import PhysicsLesson from './PhysicsLesson.jsx'
 import { hasPhysicsLesson } from './physics.js'
@@ -2125,7 +2124,6 @@ export default function App() {
     }
     const path = location.pathname.replace(/\/+$/, '') || '/'
     if (path === '/discoveries') document.title = 'Previous discoveries · The Curiosity Archive'
-    else if (path === '/atlas') document.title = 'World atlas · The Curiosity Archive'
     else if (path !== '/fact') document.title = path === '/' ? 'The Curiosity Archive' : 'Page not found · The Curiosity Archive'
   }, [location.pathname])
 
@@ -2151,14 +2149,6 @@ export default function App() {
       : categories[Math.floor(Math.random() * categories.length)]
     if (!category) return
 
-    if (selectedId === 'country') {
-      navigate('/atlas/')
-      return
-    }
-    requestGeneration(category)
-  }
-
-  function requestGeneration(category) {
     setError('')
     setPendingCategory(category)
     setIsApiKeyModalOpen(true)
@@ -2178,7 +2168,7 @@ export default function App() {
     setActiveCategoryName(category.name || formatCategory(category.id))
 
     try {
-      const job = await startFact(category.id, providedApiKey, controller.signal, category)
+      const job = await startFact(category.id, providedApiKey, controller.signal)
       if (!job?.job_id) throw new Error('The search began without a traceable job. Please try again.')
 
       const result = await waitForFact(job, controller.signal)
@@ -2229,7 +2219,6 @@ export default function App() {
                   onSubmit={handleSearchClick}
                   loading={categoryState === 'loading'}
                 />
-                <Link className="history-trigger atlas-link" to="/atlas/">Explore the world atlas <ArrowIcon /></Link>
                 <Link className="history-trigger" to="/discoveries/" state={{ from: '/' }}>
                   <HistoryIcon />
                   <span>Browse previous discoveries</span>
@@ -2257,10 +2246,8 @@ export default function App() {
           onClose={() => setIsApiKeyModalOpen(false)}
           onSubmit={executeSearch}
         />
-    {status === 'processing' && location.pathname !== '/' && <div className="api-modal-overlay" role="status"><SearchRitual categoryName={activeCategoryName} elapsed={elapsed}/></div>}
-    {error && location.pathname !== '/' && <div className="atlas-error" role="alert">{error} <button onClick={() => setError('')}>Dismiss</button></div>}
     <Routes>
-      <Route path="/atlas" element={<Atlas generate={requestGeneration} />} />
+      <Route path="/atlas" element={<Navigate to="/" replace />} />
       <Route path="/" element={home} />
       <Route path="/discoveries" element={<DiscoveriesPage categories={categories} cache={archiveCache.current} rememberFact={rememberFact} />} />
       <Route path="/fact" element={<FactPage key={`${location.pathname}${location.search}`} cache={factCache.current} onBack={() => goBack('/discoveries/')} onReset={reset} />} />

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { comparisonData } from './api.js'
 import { World } from './Atlas.jsx'
 
@@ -51,7 +50,6 @@ export function Comparison({ identity, data, registry }) {
         <td>{render(identity,data)||'—'}</td><td>{render(peer,other)||(other?'—':'…')}</td></tr>)}</tbody>
     </table>
     <p className="physics-note">Your time <Clock/> · Reporting years can differ. A dash means the figure is unavailable.</p>
-    <Link to={'/atlas/?country='+code}>Explore {peer.name} →</Link>
   </>
 }
 

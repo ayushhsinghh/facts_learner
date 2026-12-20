@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import CountryGuide from './CountryGuide.jsx'
 import CountryMap from './CountryMap.jsx'
 import CountryCarousel from './CountryCarousel.jsx'
@@ -71,7 +70,6 @@ export default function CountryProfile({fact,narration,Heading,MarkdownContent,o
   return <div className="physics-lesson country-profile">
     <Section {...props} id="overview" title={`Meet ${i.name}`}>
       <MarkdownContent narration={narration} standalone={false}>{fact.summary||p.introduction.central_idea}</MarkdownContent>
-      <Link to={'/atlas/?country='+i.iso2}>Explore the atlas or request an expanded guide →</Link>
       <h3>What you will learn</h3><Bullets items={p.introduction.learning_goals} />
       <details className="physics-details country-contents"><summary>Explore all sections</summary>
         <nav aria-label="All country sections">{[['country-essentials','The essentials'],['country-location','Map and geography'],['country-life','Everyday life'],['country-history','History'],['country-world','World influence'],['country-places','Places'],['country-people','People'],['country-surprises','Surprises'],['country-check','Key takeaways'],...(countryScenes(fact).length?[['country-photographs','Photographs']]:[])].map(([id,title])=><a key={id} href={`#${id}`}>{title}</a>)}</nav>

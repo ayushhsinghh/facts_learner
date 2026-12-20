@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef } from 'react'
 import { useRegistry } from './Atlas.jsx'
 import { Climate, Comparison, Economy } from './CountryData.jsx'
 import { FieldGallery } from './CountryActivities.jsx'
@@ -40,12 +39,6 @@ export default function CountryGuide({fact, Heading, narration, onOpenImage, slo
   ])
   const props={Heading,narration}
   const population=p.essentials.population
-  useEffect(()=>{
-    try {
-      const visits=JSON.parse(localStorage.getItem('countryVisits'))
-      if(Array.isArray(visits)) localStorage.setItem('countryVisits',JSON.stringify([i.iso2,...visits.filter(code=>code!==i.iso2)]))
-    } catch { /* Optional device history can be unavailable. */ }
-  },[i.iso2])
   const compare = Boolean(registry[i.iso2==='IN'?'JP':'IN'])
   const chapters = [
     ['essentials','Passport'], ['location','Map'],
@@ -69,7 +62,6 @@ export default function CountryGuide({fact, Heading, narration, onOpenImage, slo
 
   return <div className="physics-lesson country-profile atlas-reader">
     <nav className="lesson-links" aria-label="Country chapters">
-      <Link to={'/atlas/?country='+i.iso2}>← Atlas</Link>
       {chapters.map(([id,title])=>
         <a key={id} href={'#country-'+id}>{title}</a>)}
     </nav>
@@ -133,7 +125,6 @@ export default function CountryGuide({fact, Heading, narration, onOpenImage, slo
     </Chapter>}
     <Chapter {...props} id="check" title="Key takeaways">
       <Sequence items={p.takeaways}/>
-      <Link to={'/atlas/?country='+i.iso2}>Explore the atlas →</Link>
     </Chapter>
     <FieldGallery fact={fact}/>
   </div>
