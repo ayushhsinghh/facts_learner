@@ -1986,7 +1986,7 @@ function FactPage({ cache, onBack, onReset }) {
   const pollImagesNeeded = shouldPollImages(data.fact)
   const countryPhotoHash=hasCountryProfile(data.fact)?data.fact.content_hash:null
   useEffect(()=>{
-    if(!countryPhotoHash||data.fact?.country_photo_enrichment?.status==='completed'&&data.fact?.country_photo_enrichment?.version===4)return
+    if(!countryPhotoHash||data.fact?.country_photo_enrichment?.status==='completed'&&data.fact?.country_photo_enrichment?.version>=5)return
     if(jobId&&pollImagesNeeded)return
     const controller=new AbortController()
     enrichCountryPhotos(data.fact,controller.signal,media=>{

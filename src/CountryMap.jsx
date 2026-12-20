@@ -46,6 +46,6 @@ export default function CountryMap({ identity, waters=[] }) {
       <div><dt>Land neighbours</dt><dd>{identity.neighbour_names?.join(', ')||'No land neighbours listed'}</dd></div>
       {waters.length>0&&<div><dt>Nearby waters</dt><dd>{waters.join(' · ')}</dd></div>}
     </dl>
-    <figcaption>Natural Earth locator map. Region focuses on the main land area; distant territories may be outside this view. Boundaries do not imply endorsement of territorial claims.</figcaption>
+    <figcaption>The regional view focuses on the main land area. Distant territories may fall outside this view. Boundaries do not imply endorsement of territorial claims.</figcaption>
   </figure>
 }

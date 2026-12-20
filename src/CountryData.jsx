@@ -50,7 +50,7 @@ export function Comparison({ identity, data, registry }) {
       <tbody>{common.map(([label, render])=><tr key={label}><th scope="row">{label}</th>
         <td>{render(identity,data)||'—'}</td><td>{render(peer,other)||(other?'—':'…')}</td></tr>)}</tbody>
     </table>
-    <p className="physics-note">Your time <Clock/> · Country registry and World Bank. Reporting years can differ. A dash means the figure is unavailable.</p>
+    <p className="physics-note">Your time <Clock/> · Reporting years can differ. A dash means the figure is unavailable.</p>
     <Link to={'/atlas/?country='+code}>Explore {peer.name} →</Link>
   </>
 }
@@ -73,7 +73,7 @@ export function Climate({ cities }) {
           aria-pressed={month===n} onClick={()=>setMonth(n)}>
           <span style={{height:Math.max(1,mm/Math.max(0.01,...city.climate.months.map(item=>item[1]))*95)}}/>{months[n].slice(0,3)}
         </button>)}</div>
-      <small>NASA POWER · {city.climate.period}. Monthly averages at this location, in millimetres per day.</small>
+      <small>{city.climate.period}. Monthly averages at this location, in millimetres per day.</small>
 
   </div>
 }
@@ -102,6 +102,6 @@ export function Economy({ data, registry, identity }) {
     {trade?.partners?.length>0 && <><h3>Export destinations · {trade.year}</h3>
       <World registry={registry} origin={identity.iso2} active={identity.iso2} highlights={trade.partners.map(p=>p.label)}/>
       <Bars items={trade.partners.map(p=>({...p,label:registry[p.label]?.name||p.label}))} unit=" USD"/></>}
-    <p className="physics-note">Available series from <a href="https://data.worldbank.org/">World Bank</a> and <a href="https://comtradeplus.un.org/">UN Comtrade</a> · Retrieved {data.retrieved}. Trade lines connect markets, not shipping routes.</p>
+    {trade?.partners?.length > 0 && <p className="physics-note">Lines show export markets. Actual shipping routes vary.</p>}
   </>
 }

@@ -170,3 +170,17 @@ test('country guides work without quizzes and preserve source IDs on older chapt
   profile.context=[{topic:'food',title:'Bread',explanation:'Baked in an oven.'}]
   assert.deepEqual(countryContext(profile),profile.context)
 })
+
+test('stock photos in country sections require a matched subject and stay out of portraits', () => {
+  const image = {provider:'unsplash', subject_kind:'tourism', subject:'Bryggen', entry_title:'Bergen waterfront',
+    url:'https://images.unsplash.com/bryggen', source_url:'https://unsplash.com/photos/bryggen',
+    author_url:'https://unsplash.com/@author', author:'Author', title:'Bryggen', description:'Bryggen in Norway',
+    license:'Unsplash License', license_url:'https://unsplash.com/license'}
+  const fact = {country_photo_galleries:{country_tourism_0:[image]}}
+  assert.equal(countrySubjectPhoto(fact,'tourism',0,'Bergen waterfront'),null)
+  Object.assign(image,{selection_mode:'subject_match',country_context:true})
+  assert.ok(countrySubjectPhoto(fact,'tourism',0,'Bergen waterfront'))
+  assert.equal(countryScenes(fact).length,0)
+  fact.country_photo_galleries.country_people_0 = [{...image,subject_kind:'people'}]
+  assert.equal(countrySubjectPhoto(fact,'people',0,'Bryggen'),null)
+})

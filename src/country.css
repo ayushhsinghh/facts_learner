@@ -87,8 +87,6 @@
 .country-flag-explainer figure { margin:0; padding-top:8px; }
 .country-explained-flag { width:100%; height:auto; display:block; object-fit:contain; }
 .country-flag-explainer figcaption { margin-top:12px; color:var(--muted); font-size:.85rem; }
-.country-topic-example { margin-block:24px; }
-.country-topic-example h4 { color:var(--signal-strong); margin:0 0 12px; }
 .country-illustrated-story ul { margin:20px 0; }
 .country-illustrated-story:has(.country-subject-image):not(:has(.is-people)) { grid-template-columns:minmax(0,1fr) minmax(240px,.7fr); }
 .country-subject-image:not(.is-people) img { max-height:440px; }

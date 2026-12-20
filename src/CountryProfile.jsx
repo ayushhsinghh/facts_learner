@@ -16,12 +16,26 @@ function Section({id,title,Heading,narration,children}) {
   const ref=useRef(null)
   return <section id={id} className="physics-section" ref={ref}><Heading narrationId={id} narration={narration} targetRef={ref}>{title}</Heading><div className="physics-section-body">{children}</div></section>
 }
-function TopicDetails({item}) {return <>{Array.isArray(item.details)&&item.details.length>0&&<Bullets items={item.details}/>} {item.example&&<div className="country-topic-example"><h4>A concrete example</h4><Text>{item.example}</Text></div>}</>}
-function Stories({items,fact,kind,onOpenImage}) {return items.map((item,index)=><div className="country-story country-topic-article" key={item.title}>
-  <h3>{item.title}</h3><Text>{item.explanation}</Text>
-  {fact&&kind&&<CountrySubjectImage fact={fact} kind={kind} index={index} subject={item.photo_subject||item.title} onOpenImage={onOpenImage}/>}
-  <TopicDetails item={item}/><Text>{item.why_it_matters}</Text>
-</div>)}
+function TopicDetails({item}) {
+  const details = item.details || []
+  if (!details.length) return null
+  if (details.length === 1) return <Text>{details[0]}</Text>
+  return <Bullets items={details}/>
+}
+function Stories({items, fact, kind, onOpenImage}) {
+  return items.map((item, index) => (
+    <div className="country-story country-illustrated-story" key={item.title}>
+      <div>
+        <h3>{item.title}</h3>
+        <Text>{item.explanation}</Text>
+        <TopicDetails item={item}/>
+        <Text>{item.why_it_matters}</Text>
+      </div>
+      {fact && kind && <CountrySubjectImage fact={fact} kind={kind} index={index}
+        subject={item.title} onOpenImage={onOpenImage}/>}
+    </div>
+  ))
+}
 export function CountryFlag({identity,large=false,onOpenImage}) {
   const [failed,setFailed]=useState(false)
   const url=`https://flagcdn.com/${large?'w640':'w320'}/${identity.iso2.toLowerCase()}.png`
@@ -60,7 +74,7 @@ export default function CountryProfile({fact,narration,Heading,MarkdownContent,o
       <Link to={'/atlas/?country='+i.iso2}>Explore the atlas or request an expanded guide →</Link>
       <h3>What you will learn</h3><Bullets items={p.introduction.learning_goals} />
       <details className="physics-details country-contents"><summary>Explore all sections</summary>
-        <nav aria-label="All country sections">{[['country-essentials','The essentials'],['country-location','Map and geography'],['country-life','Everyday life'],['country-history','History'],['country-world','World influence'],['country-places','Places'],...(countryScenes(fact).length?[['country-photographs','Photographs']]:[]),['country-people','People'],['country-surprises','Surprises'],['country-check','Key takeaways']].map(([id,title])=><a key={id} href={`#${id}`}>{title}</a>)}</nav>
+        <nav aria-label="All country sections">{[['country-essentials','The essentials'],['country-location','Map and geography'],['country-life','Everyday life'],['country-history','History'],['country-world','World influence'],['country-places','Places'],['country-people','People'],['country-surprises','Surprises'],['country-check','Key takeaways'],...(countryScenes(fact).length?[['country-photographs','Photographs']]:[])].map(([id,title])=><a key={id} href={`#${id}`}>{title}</a>)}</nav>
       </details>
       {photos('overview')}
     </Section>
@@ -74,10 +88,7 @@ export default function CountryProfile({fact,narration,Heading,MarkdownContent,o
         <div><dt>Area</dt><dd data-narration-content>{Number.isFinite(i.area_km2)?`${new Intl.NumberFormat('en').format(i.area_km2)} km²`:'Not supplied'}</dd></div>
       </dl>
       <div className="country-time-zones"><h3>Time zones</h3><Text>{p.essentials.time_zones.explanation}</Text></div>
-      <details className="physics-details"><summary>Data dates and scope</summary>
-        <p data-narration-content>Official name: {i.official_name}</p><Text>{p.essentials.population.scope}</Text>
-        <p className="physics-note">Names, capitals, currencies, language lists and area use a country-data snapshot retrieved on {p.data_context?.snapshot_date||'2026-10-30'}. A listed language is not necessarily legally official. Retrieval does not establish when every entry last changed. Population uses its stated measurement year.</p>
-      </details>
+      <p data-narration-content>Official name · {i.official_name}</p>
       <section className="country-flag-explainer"><h3>Understand the flag</h3><figure><CountryFlag identity={i} large onOpenImage={onOpenImage}/><figcaption>Flag of {i.name}<PhotoCredit credit={{kind:'flag'}}/></figcaption></figure><div><Text>{p.flag.description}</Text><Text>{p.flag.symbolism}</Text></div></section>
     </Section>
     <Section {...props} id="country-location" title="Find it in the world">
@@ -99,16 +110,13 @@ export default function CountryProfile({fact,narration,Heading,MarkdownContent,o
     <Section {...props} id="country-world" title="Its influence on the world">
       <Stories items={p.global_contributions} fact={fact} kind="contributions" onOpenImage={onOpenImage}/><h3>Products and industries</h3><Stories items={p.products_and_industries} fact={fact} kind="products" onOpenImage={onOpenImage}/>{photos('contributions')}
     </Section>
-    <Section {...props} id="country-places" title="Places worth understanding">
-      {p.notable_places.map((place,n)=><div className="country-story country-illustrated-story" key={place.name}><div><h3>{place.name}</h3><p className="physics-note" data-narration-content>{place.location}</p><Text>{place.explanation}</Text><TopicDetails item={place}/><Text>{place.why_it_matters}</Text></div><CountrySubjectImage fact={fact} kind="places" index={n} subject={place.name} onOpenImage={onOpenImage}/></div>)}{photos('places')}
+    <Section {...props} id="country-places" title="Landmarks and local places">
+      {p.notable_places.map((place,n)=><div className="country-story country-illustrated-story" key={place.name}><div><h3>{place.name}</h3><p className="physics-note" data-narration-content>{place.location}</p><Text>{place.explanation}</Text><Text>{place.example}</Text><TopicDetails item={place}/><Text>{place.why_it_matters}</Text></div><CountrySubjectImage fact={fact} kind="places" index={n} subject={place.name} onOpenImage={onOpenImage}/></div>)}{photos('places')}
     </Section>
-    {countryScenes(fact).length>0 && <Section {...props} id="country-photographs" title="Scenes from the country">
-      <CountryCarousel fact={fact} onOpenImage={onOpenImage}/>
-    </Section>}
     <Section {...props} id="country-people" title="People and their contributions">
       {p.notable_people.map((person,n)=><div className="country-story country-illustrated-story" key={person.name}><div><h3>{person.name}</h3><p className="physics-note" data-narration-content>{person.field}</p><Text>{person.connection}</Text><Text>{person.contribution}</Text><TopicDetails item={person}/><Text>{person.context}</Text></div><CountrySubjectImage fact={fact} kind="people" index={n} subject={person.name} onOpenImage={onOpenImage}/></div>)}{photos('people')}
     </Section>
-    <Section {...props} id="country-surprises" title="Look a little closer">
+    <Section {...props} id="country-surprises" title="Things to know">
       <h3>A first surprise</h3><Text>{p.introduction.surprising_fact}</Text>
       <Stories items={p.surprising_facts} />{photos('curiosity')}
       <h3>Common misunderstandings</h3>{p.common_misunderstandings.map((item,n)=><div className="country-story" key={n}><h4>{item.misunderstanding}</h4><Text>{item.explanation}</Text></div>)}
@@ -125,5 +133,8 @@ export default function CountryProfile({fact,narration,Heading,MarkdownContent,o
         </dl><p className="physics-note">Curiosity and freshness are article labels, not measurements of the country.</p>
       </details>
     </Section>
+    {countryScenes(fact).length>0 && <Section {...props} id="country-photographs" title="Scenes from the country">
+      <CountryCarousel fact={fact} onOpenImage={onOpenImage}/>
+    </Section>}
   </div>
 }

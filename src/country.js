@@ -72,12 +72,19 @@ export function countryScenes(fact) {
     }
     return result.length>=10||result.some(item=>item.credit.popular_pick===true)?result:[]
   }
-  return countryGallery(fact).filter(item=>['unsplash','pixabay'].includes(item.credit.provider)||Boolean(item.credit.scene_query&&!item.credit.subject_kind))
+  return countryGallery(fact).filter(item=>!item.credit.subject_kind && (['unsplash','pixabay'].includes(item.credit.provider) || item.credit.scene_query))
 }
 export function countrySubjectPhoto(fact,kind,index,subject) {
   const group=fact?.country_photo_galleries?.[`country_${kind}_${index}`]
   if(!Array.isArray(group))return null
-  const photo=group.map(countryPhoto).find(item=>item&&!['unsplash','pixabay'].includes(item.provider)&&item.subject_kind===kind&&(item.subject===subject||item.entry_title===subject))
+  const photo = group.map(countryPhoto).find(item => {
+    if (!item || item.subject_kind !== kind) return false
+    if (item.subject !== subject && item.entry_title !== subject) return false
+    if (['unsplash', 'pixabay'].includes(item.provider)) {
+      return kind !== 'people' && item.selection_mode === 'subject_match' && item.country_context === true
+    }
+    return true
+  })
   return photo?{url:photo.url,credit:photo,alt:photo.description,caption:photo.image_caption||photo.subject||photo.title}:null
 }
 export function countryVisualCandidates(fact,purpose='cover') {
@@ -131,7 +138,7 @@ export function countryContext(profile) {
     }
   }
   if (society.government) add('government','Government',society.government,['system','participation'])
-  society.culture?.forEach(row=>add('culture',row.practice,row,['meaning','today']))
+  society.culture?.forEach((row,n)=>add('culture',row.practice,row,['meaning','today'],n))
   society.food?.forEach((row,n)=>add('food',row.name,row,['region','ingredients','technique'],n))
   society.challenges?.forEach(row=>add('challenges',row.issue,row,['causes','impact','responses']))
   return items

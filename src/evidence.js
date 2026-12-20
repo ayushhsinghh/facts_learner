@@ -26,11 +26,28 @@ export function sourceRecords(fact) {
     records.push({ id, title: 'Official Constitution of India — 2024 edition', url: OFFICIAL_EDITION_URL })
   }
   if (fact.article_type === 'country_profile') {
-    for (const [title,url] of [
+    const guide = fact.country_profile?.guide
+    const references = [
       ['Country identity data — mledoze/countries (ODbL 1.0)', 'https://github.com/mledoze/countries'],
       ['Natural Earth locator map data', 'https://www.naturalearthdata.com/'],
       ['Flagpedia country flag assets', 'https://flagpedia.net/download/api'],
-    ]) {
+    ]
+    if (guide) {
+      references.push(['World Bank indicators', 'https://data.worldbank.org/'],
+        ['Open-Meteo geocoding and time zones', 'https://open-meteo.com/en/docs/geocoding-api'])
+      if (guide.points?.some(point => point.climate)) {
+        references.push(['NASA POWER climate averages', 'https://power.larc.nasa.gov/'])
+      }
+      const trade = guide.data?.trade
+      if (trade?.exports?.length || trade?.partners?.length) {
+        references.push(['UN Comtrade export data', 'https://comtradeplus.un.org/'])
+      }
+      for (const link of Array.isArray(guide.references) ? guide.references : []) {
+        const url = safeSourceUrl(link)
+        if (url) references.push([url, url])
+      }
+    }
+    for (const [title,url] of references) {
       if (records.some(source=>source.url===url)) continue
       let id=`country-data-${records.length}`
       while(ids.has(id))id+='-source'

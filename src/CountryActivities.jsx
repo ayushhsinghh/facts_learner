@@ -10,6 +10,9 @@ const categories = {
   landscapes:/mountain|coast|landscape|forest|lake|river|sea |beach/i,
 }
 function group(photo) {
+  const labels = {people:'people', places:'places', food:'food', tourism:'experiences',
+    traditions:'traditions', culture:'everyday life', cities:'cities', products:'industry'}
+  if (labels[photo.credit.subject_kind]) return labels[photo.credit.subject_kind]
   if (typeof photo.credit.visual_subject === 'string') return photo.credit.visual_subject
   const tags = [photo.credit.subject_kind,photo.credit.scene_query,photo.caption,photo.credit.title].join(' ')
   return Object.keys(categories).find(name=>categories[name].test(tags)) || 'everyday life'
@@ -33,7 +36,8 @@ export function FieldGallery({fact}) {
     setFilter('All')
     setPosition(0)
   }
-  return <>
+  return <section className="physics-section" id="country-photographs" aria-roledescription="carousel" aria-label="Country photographs">
+    <h2>{fact.country_profile.identity.name} in pictures</h2>
     <div className="atlas-buttons">{['All',...new Set(photos.map(group))].map(name=>
       <button key={name} aria-pressed={filter===name} onClick={()=>{setPosition(0);setFilter(name)}}>{name}</button>)}</div>
     {image && <>
@@ -49,7 +53,7 @@ export function FieldGallery({fact}) {
       <p>{image.caption}</p><PhotoCredit credit={image.credit}/>
       {observation && <p data-narration-content>{observation}</p>}
     </>}
-  </>
+  </section>
 }
 
 function Controls({count,current,select}) {
