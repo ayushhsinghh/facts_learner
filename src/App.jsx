@@ -855,7 +855,7 @@ function Disclosure({ title, description, children, narration, open = false }) {
   )
 }
 
-function FactView({ fact, onReset, onBack, generate }) {
+function FactView({ fact, onReset, onBack }) {
   const articleRef = useRef(null)
   const heroRef = useRef(null)
   const overviewRef = useRef(null)
@@ -1243,7 +1243,7 @@ function FactView({ fact, onReset, onBack, generate }) {
       <div className="fact-body">
         <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
           onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}>
-        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile generate={generate} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
+        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
         <section className="fact-overview" id="overview" ref={overviewRef}>
           <NarratedHeading narrationId="overview" narration={narration} targetRef={overviewRef}>The short version</NarratedHeading>
           <MarkdownContent narration={narration}>{fact.summary || fact.headline_fact}</MarkdownContent>
@@ -1951,7 +1951,7 @@ function MythBusterView({ fact, onReset, onBack }) {
   )
 }
 
-function FactPage({ cache, onBack, onReset, generate }) {
+function FactPage({ cache, onBack, onReset }) {
   const navigationType = useNavigationType()
   const location = useLocation()
   const params = new URLSearchParams(location.search)
@@ -2047,7 +2047,7 @@ function FactPage({ cache, onBack, onReset, generate }) {
       {data.fact ? (
         MYTH_CATEGORY_IDS.includes(data.fact.category)
           ? <MythBusterView fact={data.fact} onBack={onBack} onReset={onReset} />
-          : <FactView generate={generate} fact={data.fact} onBack={onBack} onReset={onReset} />
+          : <FactView fact={data.fact} onBack={onBack} onReset={onReset} />
       ) : (
         <main className="route-message">
           <h1>{data.error ? 'Discovery unavailable' : 'Opening your discovery…'}</h1>
@@ -2263,7 +2263,7 @@ export default function App() {
       <Route path="/atlas" element={<Atlas generate={requestGeneration} />} />
       <Route path="/" element={home} />
       <Route path="/discoveries" element={<DiscoveriesPage categories={categories} cache={archiveCache.current} rememberFact={rememberFact} />} />
-      <Route path="/fact" element={<FactPage generate={requestGeneration} key={`${location.pathname}${location.search}`} cache={factCache.current} onBack={() => goBack('/discoveries/')} onReset={reset} />} />
+      <Route path="/fact" element={<FactPage key={`${location.pathname}${location.search}`} cache={factCache.current} onBack={() => goBack('/discoveries/')} onReset={reset} />} />
       <Route path="*" element={<main className="route-message"><h1>Page not found</h1><p>This page is not in the archive.</p><Link to="/">Return home</Link></main>} />
     </Routes>
     </>

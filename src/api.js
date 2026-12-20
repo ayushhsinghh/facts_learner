@@ -42,9 +42,7 @@ export async function fetchHistory({ limit = 20, skip = 0, category, query, sign
 
 export async function startFact(category, apiKey, signal, options = {}) {
   const params = new URLSearchParams({ category })
-  for (const key of ['country_code', 'related_from', 'link_index']) {
-    if (options[key] != null) params.set(key, options[key])
-  }
+  if (category === 'country' && options.country_code) params.set('country_code', options.country_code)
   const response = await fetch(`${API_ROOT}/api/facts/generate?${params}`, {
     method: 'POST',
     headers: { 

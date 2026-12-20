@@ -17,8 +17,8 @@ export function hasCountryProfile(fact) {
     && ['everyday_life','global_contributions','products_and_industries','surprising_facts'].every(k=>entries(p[k],['title','explanation','why_it_matters']))
     && entries(p.history_milestones,['date_label','event','significance']) && entries(p.notable_places,['name','kind','location','explanation','why_it_matters'])
     && entries(p.notable_people,['name','field','connection','contribution','context'])
-    && entries(p.common_misunderstandings,['misunderstanding','explanation']) && entries(p.knowledge_checks,['question','answer','explanation'])
-    && texts(p.takeaways) && texts(p.curiosity_questions) && texts(p.related_topics))
+    && entries(p.common_misunderstandings,['misunderstanding','explanation'])
+    && texts(p.takeaways) && texts(p.related_topics))
 }
 export function countryPhoto(credit) {
   if(credit?.provider==='pixabay') {
@@ -107,4 +107,32 @@ export function mapPath(geometry, center=0) {
     // Breaking a filled ring with M would close it diagonally and cut wedges through Russia/Fiji.
     return [-360,0,360].map(shift=>points.map(([x,y],n)=>`${n===0?'M':'L'}${(x+shift).toFixed(2)},${y.toFixed(2)}`).join(' ')+'Z').join(' ')
   })).join(' ')
+}
+
+// Older guides included model notes and citation IDs in display text.
+// Keep the original source_ids for the chapter's separate source list.
+export function countryText(text) {
+  if (typeof text !== 'string') return ''
+  return text.replace(/\s*\[s\d+(?:\s*,\s*s\d+)*\]/gi, '')
+    .split(/(?<=[.!?])\s+/)
+    .filter(sentence => !/\?|\b(?:supplied|provided|the profile|the sources|the references|source material|available evidence)\b/i.test(sentence))
+    .join(' ').trim()
+}
+
+export function countryContext(profile) {
+  if (Array.isArray(profile.context)) return profile.context
+  const society = profile.guide?.society
+  if (!society) return []
+  const items = []
+  function add(topic, title, row, fields, index) {
+    const explanation = fields.map(key=>countryText(row[key])).filter(Boolean).join(' ')
+    if (countryText(title) && explanation) {
+      items.push({topic, title:countryText(title), explanation, source_ids:row.source_ids, index})
+    }
+  }
+  if (society.government) add('government','Government',society.government,['system','participation'])
+  society.culture?.forEach(row=>add('culture',row.practice,row,['meaning','today']))
+  society.food?.forEach((row,n)=>add('food',row.name,row,['region','ingredients','technique'],n))
+  society.challenges?.forEach(row=>add('challenges',row.issue,row,['causes','impact','responses']))
+  return items
 }

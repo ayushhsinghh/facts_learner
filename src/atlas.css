@@ -6,7 +6,7 @@
 .atlas a { color: var(--signal-strong); text-underline-offset: 5px; }
 .atlas-tools,.atlas-buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0; }
 .atlas-tools input { flex: 1; min-width: min(100%,260px); }
-.atlas input,.atlas select,.atlas button,.atlas-reader select,.atlas-reader button:not(.narration-button,.lesson-depth button,.lesson-actions button,.country-subject-image button,.article-illustration button,.country-flag-image),.atlas-open {
+.atlas input,.atlas select,.atlas button,.atlas-reader select,.atlas-reader button:not(.photo-credit-trigger,.photo-credit-close,.paragraph-listen,.narration-button,.lesson-depth button,.lesson-actions button,.country-subject-image button,.article-illustration button,.country-flag-image),.atlas-open {
   background: var(--night-soft); color: var(--paper); font: inherit; padding: 10px 16px; border-radius: 9px;
   min-height:44px; border:1px solid #ffffff25; max-width:100%; cursor:pointer; overflow-wrap:anywhere;
 }
@@ -32,10 +32,9 @@
 .atlas-reader .physics-section-body { max-width: 78ch; }
 .atlas-reader .physics-section:has(.atlas-world) .physics-section-body { max-width:100%; }
 .atlas-reader .lesson-links { margin-bottom:32px; }
-.atlas-reader .atlas-buttons button,.atlas-line h4,.atlas-reader summary { text-transform:capitalize; }
+.atlas-reader .atlas-buttons button,.atlas-reader summary { text-transform:capitalize; }
 .atlas-reader details { margin-block:18px; }
 .atlas-reader h3 { margin-top:32px; }
-.atlas-reader .atlas-line h4 { color:var(--signal-strong); margin-bottom:4px; }
 .atlas-table { width:100%; table-layout:fixed; text-align:left; margin:28px 0; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 .atlas-table th,.atlas-table td { padding:14px 12px 14px 0; border-bottom:1px solid #ffffff21; vertical-align:top; }
 .atlas-table th { color:var(--signal-strong); font-weight:500; }
@@ -47,13 +46,10 @@
 .atlas-reader .atlas-rain button { padding:0!important; background:transparent!important; font-size:.75rem!important; border:none!important; min-width:0; }
 .atlas-rain span { display:block; background:var(--signal); margin-bottom:6px; }
 .atlas-rain [aria-pressed=true] span { background:#ffcd83; }
-.atlas-challenge img { width:95px; display:block; margin:0 auto 8px; }
 .atlas-reader .atlas-photo { width:100%; }
 .atlas-photo img,.atlas-dialog img { display:block; width:100%; object-fit:contain; max-height:62vh; }
 .atlas-dialog[open] { position:fixed; width:100vw; height:100dvh; max-width:none; max-height:none; inset:0; border:0; padding:22px; color:var(--paper); background:var(--night); text-align:center; }
 .atlas-dialog .atlas-buttons { justify-content:center; }
-.atlas-next { padding:24px 0; border-bottom:1px solid #ffffff25; }
-.atlas-reader .atlas-next p { margin:8px 0; }
 @media(max-width:760px){
   .atlas-spread { grid-template-columns:1fr; }
   .atlas-tools input { flex-basis:100%; }
@@ -66,3 +62,65 @@
 .atlas-reader .country-map button { min-height: 38px; }
 .atlas-reader .country-map button[aria-pressed=true] { background: var(--signal-strong); color: var(--night); }
 @media(max-width:550px){.discovery-intro .atlas-link{display:flex;width:fit-content;margin:16px auto 0}}
+
+/* Country pages use a compact reading rhythm across archived and new guides. */
+.country-reader .fact-hero {
+  min-height:clamp(350px,52svh,570px);
+  padding-block:clamp(64px,10svh,120px) 24px;
+}
+.country-reader .fact-hero h1 { font-size:clamp(3.3rem,7vw,6rem); }
+.country-reader .fact-hero .fact-hero-content > p { margin-top:16px; line-height:1.32; max-width:64ch; }
+.country-reader .fact-meta { margin-top:22px; padding-top:14px; gap:12px 40px; }
+.country-reader .fact-meta div { min-width:0; margin:0; }
+.country-reader .fact-meta dd { margin-top:3px; font-size:1.18rem; }
+.fact-view.country-reader .fact-body { padding-block:24px 48px; }
+.country-reader .country-profile { --lesson-space:20px; line-height:1.58; }
+.country-reader .country-profile .physics-section { padding-block:var(--lesson-space); border-top:1px solid #ffffff1a; }
+.country-reader .country-profile .physics-section-body { max-width:100%; }
+.country-reader .country-profile .physics-section > h2 { margin:0 0 14px; font-size:clamp(1.9rem,3vw,2.5rem); }
+.country-reader .country-profile h3 { margin:16px 0 6px; font-size:1.48rem; }
+.country-reader .country-profile h4 { margin:12px 0 5px; }
+.country-reader .country-profile p { margin:0 0 10px; max-width:81ch; }
+.country-reader .country-profile :is(ul,ol,dl,details,.atlas-buttons,.atlas-table) { margin-block:12px; }
+.country-reader .country-profile :is(.physics-details, .country-essentials > div) { padding-block:0; }
+.country-reader .country-profile .country-essentials { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 22px; }
+.country-reader .country-essentials dt { margin:0; color:var(--muted); }
+.country-reader .country-essentials dd { margin:2px 0 0; line-height:1.42; }
+.country-reader .country-profile .country-flag-explainer { margin:16px 0; gap:8px 22px; grid-template-columns:minmax(140px,210px) 1fr; }
+.country-reader .country-profile .country-flag-explainer h3 { margin:0; }
+.country-reader .country-profile .country-flag-explainer figure { padding:0; }
+.country-reader .country-profile .country-story { margin:16px 0; gap:16px; }
+.country-reader .country-profile .country-story h3 { margin-top:0; }
+.country-reader .country-profile .country-story p:last-child { margin-bottom:0; }
+.country-reader .country-profile .country-map { margin:12px 0 18px; }
+.country-reader .country-profile .country-timeline li { padding-block:10px; margin:0; }
+.country-reader .country-profile .country-timeline h3 { margin-top:0; }
+.country-reader .country-profile .lesson-links { gap:6px 18px; margin:14px 0 18px; line-height:1.6; }
+.country-reader .country-profile .lesson-links a { text-decoration:none; }
+.country-reader .country-profile .lesson-links a:hover { text-decoration:underline; }
+.country-reader .atlas-reader .atlas-table :is(th,td) { padding-block:8px; }
+.country-reader .atlas-reader .atlas-flow li { padding:5px 14px; margin:0; }
+.country-reader .atlas-reader .atlas-photo { padding:0; overflow:hidden; margin-top:12px; }
+.country-reader .atlas-reader .atlas-photo span { display:block; padding:8px; }
+.country-reader .atlas-reader .atlas-dialog p { margin-inline:auto; }
+.country-reader .atlas-reader .atlas-climate select { margin:4px 8px 12px; }
+.country-reader .atlas-reader .physics-section-body > :last-child { margin-bottom:0; }
+@media(max-width:720px){
+  .country-reader .fact-hero { min-height:330px; padding-block:60px 20px; }
+  .country-reader .fact-meta { gap:12px 22px; }
+  .fact-view.country-reader .fact-body { padding:18px 20px 32px; }
+  .country-reader .country-profile { --lesson-space:18px; }
+  .country-reader .country-profile .country-essentials { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+  .country-reader .country-profile .country-flag-explainer { grid-template-columns:1fr; }
+  .country-reader .country-profile .country-flag-explainer figure { max-width:160px; }
+  .country-reader .country-profile .lesson-links { gap:6px 14px; }
+  .country-reader .country-profile .country-map :is(svg,.country-map-stage) { height:240px; }
+  .country-reader .country-profile .country-timeline li { gap:2px; }
+}
+.country-reader .fact-taxonomy { padding-top:8px; margin-top:16px; gap:18px; }
+.country-reader .source-section-wrap { margin-top:18px; }
+.country-reader .fact-end { margin:22px 0 0; padding-top:14px; }
+.country-reader .fact-end button { margin-top:12px; }
+.country-reader .country-flag-explainer:not(:has(img)) { grid-template-columns:1fr; }
+.country-reader .country-flag-explainer figure:not(:has(img)) { display:none; }
+.country-reader .atlas-reader .atlas-climate select { max-width:calc(100% - 16px); }

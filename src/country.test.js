@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { hasCountryProfile,countryPhoto,displayCountryStat,mapPath,mapPoint,COUNTRY_PHOTO_KEYS,countryGallery,countryScenes,countrySubjectPhoto,countryVisualCandidates } from './country.js'
+import { countryContext, countryText, hasCountryProfile,countryPhoto,displayCountryStat,mapPath,mapPoint,COUNTRY_PHOTO_KEYS,countryGallery,countryScenes,countrySubjectPhoto,countryVisualCandidates } from './country.js'
 import { articleImages,overviewImage } from './articleImages.js'
 import { countryMapView,countryMapLabels } from './countryMapGeometry.js'
 const fixture=()=>JSON.parse(readFileSync(new URL('./fixtures/country-profile.json',import.meta.url)))
@@ -150,4 +150,23 @@ test('ranked Pixabay photos display in country and India carousels',async()=>{
   assert.equal(countryScenes(f).length,10)
   assert.equal(indiaScenes(f).length,10)
   assert.equal(countrySubjectPhoto({...f,country_photo_galleries:{country_person_0:[{...photos[0],subject_kind:'person',subject:'Name'}]}},'person',0,'Name'),null)
+})
+
+test('country guides work without quizzes and preserve source IDs on older chapters',()=>{
+  const fact=fixture()
+  const profile=fact.country_profile
+  delete profile.knowledge_checks
+  delete profile.curiosity_questions
+  assert.ok(hasCountryProfile(fact))
+  profile.guide={society:{
+    government:{system:'A parliament makes laws. [s2, s3] The supplied profile has no further details.',source_ids:['s2','s3']},
+    food:[{name:'Example',region:'The sources do not cover this.'}],
+  }}
+  const items=countryContext(profile)
+  assert.equal(items.length,1)
+  assert.equal(items[0].explanation,'A parliament makes laws.')
+  assert.deepEqual(items[0].source_ids,['s2','s3'])
+  assert.equal(countryText('Houses line the shore. What can you see?'),'Houses line the shore.')
+  profile.context=[{topic:'food',title:'Bread',explanation:'Baked in an oven.'}]
+  assert.deepEqual(countryContext(profile),profile.context)
 })

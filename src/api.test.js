@@ -148,7 +148,7 @@ test('related searches retain category, literal topic and pagination', async (t)
   assert.deepEqual(result.facts, [target])
 })
 
-test('atlas sends the country or stored lesson index and keeps the API key out of the URL', async t => {
+test('atlas sends only the selected country and keeps the API key out of the URL', async t => {
   const calls = []
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push({url, options})
@@ -158,7 +158,7 @@ test('atlas sends the country or stored lesson index and keeps the API key out o
   await startFact('food', 'secret', undefined, {related_from:'a'.repeat(64), link_index:0, topic:'ignored'})
   assert.equal(calls[0].url, '/api/facts/generate?category=country&country_code=JP')
   assert.equal(calls[0].options.headers['X-Facts-Api-Key'], 'secret')
-  assert.equal(calls[1].url, '/api/facts/generate?category=food&related_from='+'a'.repeat(64)+'&link_index=0')
+  assert.equal(calls[1].url, '/api/facts/generate?category=food')
   assert.deepEqual(await atlasProfiles(), {JP:{version:1}})
   await comparisonData('IN')
   assert.equal(calls[2].url, '/api/facts/countries')
