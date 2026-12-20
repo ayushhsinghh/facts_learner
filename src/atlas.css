@@ -63,16 +63,7 @@
 .atlas-reader .country-map button[aria-pressed=true] { background: var(--signal-strong); color: var(--night); }
 @media(max-width:550px){.discovery-intro .atlas-link{display:flex;width:fit-content;margin:16px auto 0}}
 
-/* Country pages use a compact reading rhythm across archived and new guides. */
-.country-reader .fact-hero {
-  min-height:clamp(350px,52svh,570px);
-  padding-block:clamp(64px,10svh,120px) 24px;
-}
-.country-reader .fact-hero h1 { font-size:clamp(3.3rem,7vw,6rem); }
-.country-reader .fact-hero .fact-hero-content > p { margin-top:16px; line-height:1.32; max-width:64ch; }
-.country-reader .fact-meta { margin-top:22px; padding-top:14px; gap:12px 40px; }
-.country-reader .fact-meta div { min-width:0; margin:0; }
-.country-reader .fact-meta dd { margin-top:3px; font-size:1.18rem; }
+/* Keep the Country chapters compact below the shared full-screen introduction. */
 .fact-view.country-reader .fact-body { padding-block:24px 48px; }
 .country-reader .country-profile { --lesson-space:20px; line-height:1.58; }
 .country-reader .country-profile .physics-section { padding-block:var(--lesson-space); border-top:1px solid #ffffff1a; }
@@ -106,8 +97,6 @@
 .country-reader .atlas-reader .atlas-climate select { margin:4px 8px 12px; }
 .country-reader .atlas-reader .physics-section-body > :last-child { margin-bottom:0; }
 @media(max-width:720px){
-  .country-reader .fact-hero { min-height:330px; padding-block:60px 20px; }
-  .country-reader .fact-meta { gap:12px 22px; }
   .fact-view.country-reader .fact-body { padding:18px 20px 32px; }
   .country-reader .country-profile { --lesson-space:18px; }
   .country-reader .country-profile .country-essentials { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
