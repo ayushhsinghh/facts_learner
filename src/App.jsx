@@ -8,6 +8,7 @@ import { usePageScroll } from './usePageScroll.js'
 import SearchRitual from './SearchRitual.jsx'
 import { WellnessContent } from './WellnessView.jsx'
 import { WELLNESS_CATEGORIES, asList } from './wellness.js'
+import Atlas from './Atlas.jsx'
 import LearningReader, { learningFor } from './LearningReader.jsx'
 import PhysicsLesson from './PhysicsLesson.jsx'
 import { hasPhysicsLesson } from './physics.js'
@@ -854,7 +855,7 @@ function Disclosure({ title, description, children, narration, open = false }) {
   )
 }
 
-function FactView({ fact, onReset, onBack }) {
+function FactView({ fact, onReset, onBack, generate }) {
   const articleRef = useRef(null)
   const heroRef = useRef(null)
   const overviewRef = useRef(null)
@@ -1018,6 +1019,7 @@ function FactView({ fact, onReset, onBack }) {
   const narration = {
     ...narrationState,
     toggle: toggleNarration,
+    stop: stopNarration,
   }
 
   function leaveFact() {
@@ -1122,7 +1124,7 @@ function FactView({ fact, onReset, onBack }) {
         </div>
       </header>
 
-      {!learning && <nav className="reading-nav" aria-label="On this page">
+      {!learning && !fact.country_profile?.guide && <nav className="reading-nav" aria-label="On this page">
         <div className="reading-nav-glass">
           {isDrinksLesson&&<a href="#drinks-opening">Opening</a>}
           <a href="#overview">{isCountryProfile?'Start here':isDrinksLesson?'Meet the drink':'Overview'}</a>
@@ -1241,7 +1243,7 @@ function FactView({ fact, onReset, onBack }) {
       <div className="fact-body">
         <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
           onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}>
-        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
+        {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile generate={generate} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
         <section className="fact-overview" id="overview" ref={overviewRef}>
           <NarratedHeading narrationId="overview" narration={narration} targetRef={overviewRef}>The short version</NarratedHeading>
           <MarkdownContent narration={narration}>{fact.summary || fact.headline_fact}</MarkdownContent>
@@ -1949,7 +1951,7 @@ function MythBusterView({ fact, onReset, onBack }) {
   )
 }
 
-function FactPage({ cache, onBack, onReset }) {
+function FactPage({ cache, onBack, onReset, generate }) {
   const navigationType = useNavigationType()
   const location = useLocation()
   const params = new URLSearchParams(location.search)
@@ -2045,7 +2047,7 @@ function FactPage({ cache, onBack, onReset }) {
       {data.fact ? (
         MYTH_CATEGORY_IDS.includes(data.fact.category)
           ? <MythBusterView fact={data.fact} onBack={onBack} onReset={onReset} />
-          : <FactView fact={data.fact} onBack={onBack} onReset={onReset} />
+          : <FactView generate={generate} fact={data.fact} onBack={onBack} onReset={onReset} />
       ) : (
         <main className="route-message">
           <h1>{data.error ? 'Discovery unavailable' : 'Opening your discovery…'}</h1>
@@ -2116,13 +2118,14 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (location.pathname !== '/') {
+    if (requestRef.current || location.pathname !== '/') {
       requestRef.current?.abort()
       setStatus('idle')
       setIsApiKeyModalOpen(false)
     }
     const path = location.pathname.replace(/\/+$/, '') || '/'
     if (path === '/discoveries') document.title = 'Previous discoveries · The Curiosity Archive'
+    else if (path === '/atlas') document.title = 'World atlas · The Curiosity Archive'
     else if (path !== '/fact') document.title = path === '/' ? 'The Curiosity Archive' : 'Page not found · The Curiosity Archive'
   }, [location.pathname])
 
@@ -2148,6 +2151,15 @@ export default function App() {
       : categories[Math.floor(Math.random() * categories.length)]
     if (!category) return
 
+    if (selectedId === 'country') {
+      navigate('/atlas/')
+      return
+    }
+    requestGeneration(category)
+  }
+
+  function requestGeneration(category) {
+    setError('')
     setPendingCategory(category)
     setIsApiKeyModalOpen(true)
   }
@@ -2166,7 +2178,7 @@ export default function App() {
     setActiveCategoryName(category.name || formatCategory(category.id))
 
     try {
-      const job = await startFact(category.id, providedApiKey, controller.signal)
+      const job = await startFact(category.id, providedApiKey, controller.signal, category)
       if (!job?.job_id) throw new Error('The search began without a traceable job. Please try again.')
 
       const result = await waitForFact(job, controller.signal)
@@ -2177,7 +2189,7 @@ export default function App() {
       rememberFact(fact)
       factCache.current.set(factUrl(fact, job.job_id), fact)
       setStatus('idle')
-      navigate(factUrl(fact, job.job_id), { state: { from: '/', generated: true } })
+      navigate(factUrl(fact, job.job_id), { state: { from: location.pathname + location.search, generated: true } })
     } catch (requestError) {
       if (requestError.name === 'AbortError') return
       setError(requestError.message || 'The unknown stayed quiet. Please try again.')
@@ -2217,6 +2229,7 @@ export default function App() {
                   onSubmit={handleSearchClick}
                   loading={categoryState === 'loading'}
                 />
+                <Link className="history-trigger atlas-link" to="/atlas/">Explore the world atlas <ArrowIcon /></Link>
                 <Link className="history-trigger" to="/discoveries/" state={{ from: '/' }}>
                   <HistoryIcon />
                   <span>Browse previous discoveries</span>
@@ -2233,21 +2246,26 @@ export default function App() {
           </footer>
         </main>
 
-        <ApiKeyModal
-          isOpen={isApiKeyModalOpen}
-          onClose={() => setIsApiKeyModalOpen(false)}
-          onSubmit={executeSearch}
-        />
       </div>
     </HomePage>
   )
 
   return (
+    <>
+        <ApiKeyModal
+          isOpen={isApiKeyModalOpen}
+          onClose={() => setIsApiKeyModalOpen(false)}
+          onSubmit={executeSearch}
+        />
+    {status === 'processing' && location.pathname !== '/' && <div className="api-modal-overlay" role="status"><SearchRitual categoryName={activeCategoryName} elapsed={elapsed}/></div>}
+    {error && location.pathname !== '/' && <div className="atlas-error" role="alert">{error} <button onClick={() => setError('')}>Dismiss</button></div>}
     <Routes>
+      <Route path="/atlas" element={<Atlas generate={requestGeneration} />} />
       <Route path="/" element={home} />
       <Route path="/discoveries" element={<DiscoveriesPage categories={categories} cache={archiveCache.current} rememberFact={rememberFact} />} />
-      <Route path="/fact" element={<FactPage key={`${location.pathname}${location.search}`} cache={factCache.current} onBack={() => goBack('/discoveries/')} onReset={reset} />} />
+      <Route path="/fact" element={<FactPage generate={requestGeneration} key={`${location.pathname}${location.search}`} cache={factCache.current} onBack={() => goBack('/discoveries/')} onReset={reset} />} />
       <Route path="*" element={<main className="route-message"><h1>Page not found</h1><p>This page is not in the archive.</p><Link to="/">Return home</Link></main>} />
     </Routes>
+    </>
   )
 }

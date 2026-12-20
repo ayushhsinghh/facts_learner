@@ -30,7 +30,7 @@ export function learningFor(fact) {
   return { ...block, checks, takeaways: Array.isArray(takeaways) ? takeaways.filter(text) : [] }
 }
 
-function Check({ item, number }) {
+export function Check({ item, number, total = 3, review = '#lesson-idea' }) {
   const name = useId()
   const [choice, setChoice] = useState('')
   const [revealed, setRevealed] = useState(false)
@@ -40,7 +40,7 @@ function Check({ item, number }) {
     return answers
   })
   return <fieldset className="lesson-check">
-    <legend><span>{number} / 3 · {item.kind}</span><strong data-narration-content>{item.question}</strong></legend>
+    <legend><span>{number} / {total} · {item.kind}</span><strong data-narration-content>{item.question}</strong></legend>
     {options.map(option => <label key={option}>
       <input type="radio" name={name} checked={choice === option} disabled={revealed}
         onChange={() => setChoice(option)} />
@@ -57,7 +57,8 @@ function Check({ item, number }) {
       {revealed && <div className="lesson-feedback">
         <strong data-narration-content>{choice === item.answer ? 'Correct' : choice ? 'Not quite' : 'Answer'} — {item.answer}</strong>
         <p data-narration-content>{item.explanation}</p>
-        <a href="#lesson-idea">Review the idea</a>
+        {item.misconception && choice !== item.answer && <p data-narration-content>{item.misconception}</p>}
+        <a href={review}>Review the idea</a>
       </div>}
     </div>
   </fieldset>

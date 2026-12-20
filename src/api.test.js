@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchHistory, fetchFact, getFactStatus, waitForFact, shouldPollImages, enrichCountryPhotos } from './api.js'
+import { startFact, atlasProfiles, comparisonData, fetchHistory, fetchFact, getFactStatus, waitForFact, shouldPollImages, enrichCountryPhotos } from './api.js'
 
 const target = { category: 'space', topic: 'An archived discovery', generated_at: '2026-10-21T01:00:00Z' }
 const params = () => new URLSearchParams({ category: target.category, topic: target.topic, at: target.generated_at })
@@ -146,4 +146,21 @@ test('related searches retain category, literal topic and pagination', async (t)
   })
   const result = await fetchHistory({ category: 'economics', query: 'Supply & demand', skip: 20 })
   assert.deepEqual(result.facts, [target])
+})
+
+test('atlas sends the country or stored lesson index and keeps the API key out of the URL', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({url, options})
+    return response({profiles:{JP:{version:1}}})
+  })
+  await startFact('country', 'secret', undefined, {country_code:'JP'})
+  await startFact('food', 'secret', undefined, {related_from:'a'.repeat(64), link_index:0, topic:'ignored'})
+  assert.equal(calls[0].url, '/api/facts/generate?category=country&country_code=JP')
+  assert.equal(calls[0].options.headers['X-Facts-Api-Key'], 'secret')
+  assert.equal(calls[1].url, '/api/facts/generate?category=food&related_from='+'a'.repeat(64)+'&link_index=0')
+  assert.deepEqual(await atlasProfiles(), {JP:{version:1}})
+  await comparisonData('IN')
+  assert.equal(calls[2].url, '/api/facts/countries')
+  assert.equal(calls[3].url, '/api/facts/countries/IN/data')
 })

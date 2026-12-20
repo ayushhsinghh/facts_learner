@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CountryGuide from './CountryGuide.jsx'
 import CountryMap from './CountryMap.jsx'
 import CountryCarousel from './CountryCarousel.jsx'
 import { CountrySubjectImage } from './CountryMedia.jsx'
@@ -29,12 +30,35 @@ export function CountryFlag({identity,large=false,onOpenImage}) {
   const image=<img className={large?"country-explained-flag":"country-hero-flag"} src={url} alt={`Flag of ${identity.name}`} onError={()=>setFailed(true)} />
   return large&&onOpenImage?<button type="button" className="country-flag-image" aria-label={`Enlarge flag of ${identity.name}`} onClick={()=>onOpenImage({url,alt:`Flag of ${identity.name}`,credit:{kind:'flag'}})}>{image}</button>:image
 }
-export default function CountryProfile({fact,narration,Heading,MarkdownContent,onOpenImage}) {
+export default function CountryProfile({fact,generate,narration,Heading,MarkdownContent,onOpenImage}) {
   const p=fact.country_profile,i=p.identity,props={Heading,narration}
   const photos=placement=><ArticleImages fact={fact} placement={placement} onOpenImage={onOpenImage} />
+  if (p.guide?.version === 1) {
+    const slots = {
+      overview: photos('overview'),
+      geography: <>
+      <h3>The landscape</h3><Bullets items={p.geography.landscapes} />
+      <details className="physics-details"><summary>Cities to recognise · {p.geography.major_cities.length}</summary>
+        {p.geography.major_cities.map((c,n)=><div className="country-story country-illustrated-story" key={n}><div><h4>{c.name}</h4><Text>{c.significance}</Text><TopicDetails item={c}/></div><CountrySubjectImage fact={fact} kind="cities" index={n} subject={c.name} onOpenImage={onOpenImage}/></div>)}
+      </details>
+      {photos('geography')} </>,
+      history: <ol className="country-timeline">{p.history_milestones.map((e,n)=><li key={n}><span className="country-date" data-narration-content>{e.date_label}</span><div><h3>{e.event}</h3><Text>{e.significance}</Text></div></li>)}</ol>,
+      world: <><Stories items={p.global_contributions} fact={fact} kind="contributions" onOpenImage={onOpenImage}/><h3>Products and industries</h3><Stories items={p.products_and_industries} fact={fact} kind="products" onOpenImage={onOpenImage}/>{photos('contributions')}</>,
+      life: <><Stories items={p.everyday_life} fact={fact} kind="culture" onOpenImage={onOpenImage}/>{photos('everyday')}</>,
+      places: photos('places'),
+      people: <>{p.notable_people.map((person,n)=><div className="country-story country-illustrated-story" key={person.name}><div><h3>{person.name}</h3><p className="physics-note" data-narration-content>{person.field}</p><Text>{person.connection}</Text><Text>{person.contribution}</Text><TopicDetails item={person}/><Text>{person.context}</Text></div><CountrySubjectImage fact={fact} kind="people" index={n} subject={person.name} onOpenImage={onOpenImage}/></div>)}{photos('people')}</>,
+      misunderstandings: <>      <h3>Common misunderstandings</h3>{p.common_misunderstandings.map((item,n)=><div className="country-story" key={n}><h4>{item.misunderstanding}</h4><Text>{item.explanation}</Text></div>)}</>,
+      surprises: <><Stories items={p.surprising_facts}/>{photos('curiosity')}</>,
+    }
+    return <CountryGuide {...props} fact={fact} slots={slots} generate={generate} onOpenImage={onOpenImage}
+      map={<CountryMap identity={i} waters={p.geography.seas}/>}
+      flag={<section className="country-flag-explainer"><h3>Understand the flag</h3><figure><CountryFlag identity={i} large onOpenImage={onOpenImage}/><figcaption>Flag of {i.name}<PhotoCredit credit={{kind:'flag'}}/></figcaption></figure><div><Text>{p.flag.description}</Text><Text>{p.flag.symbolism}</Text></div></section>}
+      details={item => <TopicDetails item={item}/>}/>
+  }
   return <div className="physics-lesson country-profile">
     <Section {...props} id="overview" title={`Meet ${i.name}`}>
       <MarkdownContent narration={narration} standalone={false}>{fact.summary||p.introduction.central_idea}</MarkdownContent>
+      <Link to={'/atlas/?country='+i.iso2}>Explore the atlas or request an expanded guide →</Link>
       <h3>What you will learn</h3><Bullets items={p.introduction.learning_goals} />
       <details className="physics-details country-contents"><summary>Explore all sections</summary>
         <nav aria-label="All country sections">{[['country-essentials','The essentials'],['country-location','Map and geography'],['country-life','Everyday life'],['country-history','History'],['country-world','World influence'],['country-places','Places'],...(countryScenes(fact).length?[['country-photographs','Photographs']]:[]),['country-people','People'],['country-surprises','Surprises'],['country-check','Check understanding']].map(([id,title])=><a key={id} href={`#${id}`}>{title}</a>)}</nav>

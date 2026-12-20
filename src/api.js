@@ -40,8 +40,11 @@ export async function fetchHistory({ limit = 20, skip = 0, category, query, sign
   }
 }
 
-export async function startFact(category, apiKey, signal) {
+export async function startFact(category, apiKey, signal, options = {}) {
   const params = new URLSearchParams({ category })
+  for (const key of ['country_code', 'related_from', 'link_index']) {
+    if (options[key] != null) params.set(key, options[key])
+  }
   const response = await fetch(`${API_ROOT}/api/facts/generate?${params}`, {
     method: 'POST',
     headers: { 
@@ -155,4 +158,13 @@ export async function enrichCountryPhotos(fact,signal,onUpdate,options={}) {
       result=await parseResponse(await fetch(endpoint,{headers:{Accept:'application/json'},signal:controller.signal}))
     }
   } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+}
+
+export async function atlasProfiles(signal) {
+  const response = await fetch(`${API_ROOT}/api/facts/countries`, { signal })
+  return (await parseResponse(response)).profiles
+}
+
+export async function comparisonData(code, signal) {
+  return parseResponse(await fetch(`${API_ROOT}/api/facts/countries/${encodeURIComponent(code)}/data`, { signal }))
 }
