@@ -64,7 +64,6 @@ export default function NatureLesson({fact,narration,Heading,MarkdownContent,onO
       {l.optional_depth.length>0&&<div className="nature-explanation"><h3 data-narration-content>A little more detail</h3>{l.optional_depth.map((v,i)=><details className="physics-details" key={i}><summary>{v.title}</summary>{text(v.explanation)}</details>)}</div>}
     </Section>
     {scenes.length>0&&<Section {...props} id="nature-photographs" title="See the idea in nature"><CountryCarousel images={scenes} label="Photographs of the natural subject and its setting" onOpenImage={onOpenImage}/></Section>}
-    <Section {...props} id="nature-check" title="Check your understanding">{l.knowledge_checks.map((v,i)=><div className="physics-check" key={i}><h3 data-narration-content>{v.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(v.answer)}{text(v.explanation)}</details></div>)}</Section>
     <Section {...props} id="remember" title="Keep the main idea">{bullets(l.takeaways)}<div className="physics-next"><h3 data-narration-content>Look for another connection</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('nature',topic)}>{topic}</Link></li>)}</ul></div></Section>
   </div>
 }

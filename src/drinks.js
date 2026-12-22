@@ -37,7 +37,7 @@ export function hasDrinksLesson(f){
   if(l.photos.some(p=>!texts(p.queries)||p.queries.length<2||p.queries.length>3||new Set(p.queries.map(q=>q.toLowerCase())).size!==p.queries.length))return false
  }
  const refs={ingredients:l.ingredients,method:l.production_steps,science:l.science,variations:l.variations}
- return rows(l.troubleshooting,['problem','cause','fix'])&&l.troubleshooting.length>=1&&rows(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>=1&&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_drinks)&&rows(l.photos,['id','section_id','kind','subject'])&&l.photos.length>=4&&l.photos.length<=18&&ids(l.photos)&&new Set(l.photos.map(p=>p.section_id)).size>=3&&l.photos.every(p=>DRINK_SECTIONS.includes(p.section_id)&&(p.section_id!=='science'||l.science.length>0)&&['drink','ingredient','process','named_place','person','historical_object'].includes(p.kind)&&texts(p.queries)&&p.queries.length>=1&&p.queries.length<=4&&p.queries.every(q=>q.length<=160)&&(p.entry_id===null||refs[p.section_id]?.some(r=>r.id===p.entry_id)))
+ return rows(l.troubleshooting,['problem','cause','fix'])&&l.troubleshooting.length>=1&&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_drinks)&&rows(l.photos,['id','section_id','kind','subject'])&&l.photos.length>=4&&l.photos.length<=18&&ids(l.photos)&&new Set(l.photos.map(p=>p.section_id)).size>=3&&l.photos.every(p=>DRINK_SECTIONS.includes(p.section_id)&&(p.section_id!=='science'||l.science.length>0)&&['drink','ingredient','process','named_place','person','historical_object'].includes(p.kind)&&texts(p.queries)&&p.queries.length>=1&&p.queries.length<=4&&p.queries.every(q=>q.length<=160)&&(p.entry_id===null||refs[p.section_id]?.some(r=>r.id===p.entry_id)))
 }
 export function drinksPhotos(f,section,entry=null){
  return (f?.drinks_lesson?.photos||[]).flatMap((p,index)=>{
@@ -79,7 +79,7 @@ function validDrinksCore(f){
  const used=new Set(r.steps.flatMap(p=>p.ingredient_ids));if(used.size!==r.ingredients.length||r.ingredients.some(p=>!used.has(p.id)))return false
  if(!rows(r.substitutions,['ingredient_id','substitute','quantity','effect'])||r.substitutions.some(p=>!used.has(p.ingredient_id)))return false
  const alcohol=r.ingredients.some(p=>p.contains_alcohol);if(alcohol!==(r.alcohol_status==='alcoholic')||alcohol&&(i.alcohol_status==='non_alcoholic'||r.preparation_type==='alcohol_free_interpretation'))return false
- return rows(l.troubleshooting,['problem','cause','fix'])&&l.troubleshooting.length>=1&&l.troubleshooting.length<=5&&rows(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>=1&&l.knowledge_checks.length<=3&&texts(l.takeaways)&&l.takeaways.length>=2&&l.takeaways.length<=5
+ return rows(l.troubleshooting,['problem','cause','fix'])&&l.troubleshooting.length>=1&&l.troubleshooting.length<=5&&texts(l.takeaways)&&l.takeaways.length>=2&&l.takeaways.length<=5
 }
 const changeKinds=['documented_change','continuing_tradition','contemporary_alternative']
 function hasDrinksThirdEdition(f){

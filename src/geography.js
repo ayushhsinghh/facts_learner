@@ -37,7 +37,7 @@ export function hasGeographyLesson(fact) {
     &&new Set(l.explanation_steps.map(p=>p.id)).size===l.explanation_steps.length&&validGeographyDiagram(l.diagram)
     &&['title','location_id','observation','explanation','what_it_shows','variability'].every(k=>text(l.case_study?.[k]))
     &&records(l.human_connections,['title','explanation'])&&records(l.variations,['title','conditions','difference'])&&records(l.misconceptions,['belief','correction','explanation'])
-    &&texts(l.limits)&&records(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>=1&&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_topics)
+    &&texts(l.limits)&&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_topics)
     &&records(l.photos,['id','section_id','kind','subject'])&&l.photos.length>=2&&l.photos.length<=6))return false
   const ids=new Set(c.locations.map(p=>p.id))
   return ids.has(l.case_study.location_id)&&(m===null||m&&text(m.title)&&text(m.what_to_notice)&&['region','world'].includes(m.default_view)&&texts(m.location_ids)&&m.location_ids.length>=1&&m.location_ids.length<=4&&new Set(m.location_ids).size===m.location_ids.length&&m.location_ids.every(id=>ids.has(id))&&m.location_ids.includes(l.case_study.location_id))

@@ -56,7 +56,6 @@ export default function EconomicsLesson({ sharedLearning = false, fact, narratio
     </Section>
     {scenes.length > 0 && <Section {...props} id="economics-photographs" title="See the idea in everyday life">{scenes.length === 1 ? <Photo image={scenes[0]} onOpenImage={onOpenImage}/> : <CountryCarousel images={scenes} label="Photographs of the lesson’s settings and processes" onOpenImage={onOpenImage}/>}</Section>}
     {!sharedLearning && <>
-      <Section {...props} id="economics-check" title="Check your understanding">{l.knowledge_checks.map((item, i) => <div className="physics-check" key={i}><h3 data-narration-content>{item.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(item.answer)}{text(item.explanation)}</details></div>)}</Section>
       <Section {...props} id="remember" title="Keep the main idea">{bullets(l.takeaways)}<div className="physics-next"><h3>Keep exploring</h3><ul>{l.related_topics.map(topic => <li key={topic}><Link to={archiveUrl('economics', topic)}>{topic}</Link></li>)}</ul></div></Section>
     </>}
   </div>

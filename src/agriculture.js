@@ -50,7 +50,6 @@ export function hasAgricultureLesson(fact) {
     &&records(l.conditions_and_limits,['title','explanation'])&&l.conditions_and_limits.length>=1&&l.conditions_and_limits.length<=4
     &&records(l.misconceptions,['belief','correction','explanation'])&&l.misconceptions.length>=1&&l.misconceptions.length<=4
     &&records(l.optional_depth,['title','explanation'])&&l.optional_depth.length<=3
-    &&records(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>=1&&l.knowledge_checks.length<=3
     &&texts(l.takeaways)&&l.takeaways.length>=2&&l.takeaways.length<=5&&texts(l.related_topics)&&l.related_topics.length>=1&&l.related_topics.length<=6
     &&records(l.photos,['id','section_id','kind','subject'])&&l.photos.length<=18&&unique(l.photos)
     &&l.photos.every(p=>['overview','context','process','case','tradeoffs','limits'].includes(p.section_id)

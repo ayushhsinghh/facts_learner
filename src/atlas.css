@@ -1,7 +1,7 @@
 .atlas-reader small { color: var(--muted); line-height: 1.7; }
 .atlas a { color: var(--signal-strong); text-underline-offset: 5px; }
 .atlas-buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0; }
-.atlas-reader select,.atlas-reader button:not(.photo-credit-trigger,.photo-credit-close,.paragraph-listen,.narration-button,.lesson-depth button,.lesson-actions button,.country-subject-image button,.article-illustration button,.country-flag-image) {
+.atlas-reader select,.atlas-reader button:not(.photo-credit-trigger,.photo-credit-close,.paragraph-listen,.narration-button,.country-subject-image button,.article-illustration button,.country-flag-image) {
   background: var(--night-soft); color: var(--paper); font: inherit; padding: 10px 16px; border-radius: 9px;
   min-height:44px; border:1px solid #ffffff25; max-width:100%; cursor:pointer; overflow-wrap:anywhere;
 }

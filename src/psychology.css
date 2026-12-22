@@ -1,6 +1,5 @@
 .psychology-scenario { margin-top: 32px; padding: 28px; background: var(--night-soft); }
 .psychology-scenario p:last-child { margin-bottom: 0; }
-.psychology-prediction { margin-top: 36px; }
 .psychology-map { margin-top: 40px; }
 .psychology-study + .psychology-study, .psychology-alternative + .psychology-alternative, .psychology-application + .psychology-application { margin-top: 48px; }
 .psychology-replication { margin-top: 40px; }

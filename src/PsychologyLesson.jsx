@@ -26,9 +26,6 @@ export default function PsychologyLesson({ fact, narration, Heading, MarkdownCon
     <Section {...props} id="overview" title={lesson.question}>
       <p className="physics-goal" data-narration-content>{lesson.learning_goal}</p>
       <div className="psychology-scenario"><h3>{scenario.title}</h3>{markdown(scenario.situation)}<Text>{scenario.question}</Text></div>
-      {scenario.prediction && <div className="psychology-prediction"><h3>Make a prediction</h3><Text>{scenario.prediction.prompt}</Text>
-        <details className="physics-details"><summary>Explore the explanation</summary><Text>{scenario.prediction.reveal}</Text><Text>{scenario.prediction.explanation}</Text></details>
-      </div>}
     </Section>
     <Section {...props} id="psychology-idea" title="The big idea"><h3>{lesson.big_idea.name}</h3>{markdown(lesson.big_idea.explanation)}
       <ArticleImages fact={fact} placement="overview" onOpenImage={onOpenImage} />
@@ -72,9 +69,6 @@ export default function PsychologyLesson({ fact, narration, Heading, MarkdownCon
     </Section>
     <ArticleImages fact={fact} placement="limits" onOpenImage={onOpenImage} />
     <Section {...props} id="psychology-application" title="Use the idea carefully">{lesson.practical_application.map((item, i) => <div className="psychology-application" key={i}><h3>{item.suggestion}</h3><Text>{item.reasoning}</Text><h4>What this does not promise</h4><Text>{item.limitations}</Text></div>)}</Section>
-    <Section {...props} id="psychology-check" title="Check your understanding"><p className="physics-note">Think it through, then open the answer. Nothing is scored or saved.</p>
-      {lesson.knowledge_checks.map(check => <div className="physics-check" key={check.id}><h3 data-narration-content>{check.question}</h3><details className="physics-details"><summary>Reveal answer and explanation</summary><Text>{check.answer}</Text><Text>{check.explanation}</Text></details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep these ideas"><Bullets items={lesson.takeaways} />
       {list(lesson.related_concepts).length > 0 && <div className="physics-next"><h3>Explore a connected idea</h3><ul>{lesson.related_concepts.map(topic => <li key={topic}><Link to={archiveUrl('psychology',topic)}>{topic}</Link></li>)}</ul><p className="physics-note">Searches the Psychology archive; a matching article may not be available yet.</p></div>}
     </Section>

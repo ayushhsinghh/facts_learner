@@ -11,7 +11,7 @@ export function hasPsychologyLesson(fact) {
     && Object.hasOwn(PSYCHOLOGY_TYPES, lesson?.lesson_type) && typeof lesson.question === 'string'
     && typeof lesson.opening_scenario?.situation === 'string' && typeof lesson.big_idea?.explanation === 'string'
     && Boolean(lesson.worked_example && lesson.replication && lesson.boundary_conditions)
-    && ['explanation_steps', 'alternative_explanations', 'evidence', 'practical_application', 'key_terms', 'deeper_detail', 'knowledge_checks'].every(key => objects(lesson[key]))
+    && ['explanation_steps', 'alternative_explanations', 'evidence', 'practical_application', 'key_terms', 'deeper_detail'].every(key => objects(lesson[key]))
     && lesson.explanation_steps.length > 0 && lesson.evidence.length > 0
     && lesson.evidence.every(item => item.study_notes && objects(item.statistics))
 }

@@ -60,7 +60,7 @@ export function hasNatureLesson(fact){
     &&Array.isArray(l.measurements)&&l.measurements.length<=4&&unique(l.measurements)&&l.measurements.every(validNatureMeasurement)
     &&records(l.variation_and_limits,['title','explanation'])&&l.variation_and_limits.length>=1&&l.variation_and_limits.length<=4
     &&records(l.misconceptions,['belief','correction','explanation'])&&l.misconceptions.length>=1&&l.misconceptions.length<=4
-    &&records(l.optional_depth,['title','explanation'])&&l.optional_depth.length<=3&&records(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>=1&&l.knowledge_checks.length<=3
+    &&records(l.optional_depth,['title','explanation'])&&l.optional_depth.length<=3
     &&texts(l.takeaways)&&l.takeaways.length>=2&&l.takeaways.length<=5&&texts(l.related_topics)&&l.related_topics.length>=1&&l.related_topics.length<=6
     &&records(l.photos,['id','section_id','kind','subject'])&&l.photos.length<=6&&unique(l.photos)&&new Set(l.photos.map(p=>p.section_id)).size===l.photos.length
     &&l.photos.every(p=>['overview','recognition','explanation','connections','example','observation'].includes(p.section_id)

@@ -77,6 +77,6 @@ export default function DrinksLesson({fact,narration,Heading,MarkdownContent,onO
    <details className="physics-details"><summary>Adjust the result</summary>{l.troubleshooting.map((p,i)=><div className="drinks-detail" key={i}><h3 data-narration-content>{p.problem}</h3>{text(p.cause)}{text(p.fix)}</div>)}</details>
   </Section>
   {scenes.length>0&&<Section {...props} id="drinks-photographs" title="A closer look at the drink"><CountryCarousel images={scenes} label="Photographs of the drink and its setting" onOpenImage={onOpenImage}/></Section>}
-  <Section {...props} id="drinks-check" title="Key takeaways and questions">{bullets(l.takeaways)}{l.knowledge_checks.map((p,i)=><div className="drinks-detail" key={i}><h3 data-narration-content>{p.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(p.answer)}{text(p.explanation)}</details></div>)}</Section>
+  <Section {...props} id="drinks-check" title="Key takeaways">{bullets(l.takeaways)}</Section>
  </div>
 }

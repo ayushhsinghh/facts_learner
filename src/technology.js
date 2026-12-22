@@ -50,7 +50,7 @@ export function hasTechnologyLesson(fact) {
     &&records(l.tradeoffs,['benefit','cost','when_it_matters'])&&l.tradeoffs.length>0
     &&records(l.failure_modes,['symptom','cause','what_it_shows'])&&records(l.practical_implications,['title','explanation'])&&l.practical_implications.length>0
     &&records(l.misconceptions,['belief','correction','explanation'])&&l.misconceptions.length>0&&records(l.optional_depth,['title','explanation'])
-    &&records(l.knowledge_checks,['question','answer','explanation'])&&l.knowledge_checks.length>0&&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_topics)
+    &&texts(l.takeaways)&&l.takeaways.length>=2&&texts(l.related_topics)
     &&records(l.photos,['id','section_id','kind','subject'])&&l.photos.length<=6))return false
   const parts=technologyParts(s),ids=new Set(parts.map(p=>p.id))
   return ids.size===parts.length&&parts.every(p=>simpleId(p.id))&&validTechnologyDiagram(l.diagram,s)

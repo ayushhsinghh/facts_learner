@@ -124,14 +124,6 @@ export default function PhysicsLesson({ sharedLearning = false, fact, narration,
       <ArticleImages fact={fact} placement="limits" onOpenImage={onOpenImage} />
     </Section>
     {!sharedLearning && <>
-      <Section {...sectionProps} id="physics-check" title="Check your understanding">
-        <p className="physics-note">Think it through first. Then open the answer. Nothing is scored or saved.</p>
-        {list(lesson.knowledge_checks).map((check, i) => <div className="physics-check" key={check.id || i}>
-          <h3 data-narration-content>{check.question}</h3><details className="physics-details"><summary>Reveal answer & explanation</summary><Paragraph>{check.answer}</Paragraph><Paragraph>{check.explanation}</Paragraph>
-            {check.misconception && <Paragraph>{check.misconception}</Paragraph>}
-          </details>
-        </div>)}
-      </Section>
       <Section {...sectionProps} id="remember" title="Keep this idea" className="physics-takeaways"><Bullets items={lesson.takeaways} />
         {list(lesson.related_concepts).length > 0 && <div className="physics-next"><h3>Explore a connected idea</h3><ul>{lesson.related_concepts.map((topic, i) => <li key={i}><Link to={archiveUrl('physics', topic)}>{topic}</Link></li>)}</ul><p className="physics-note">Searches the Physics archive; a matching article may not be available yet.</p></div>}
       </Section>

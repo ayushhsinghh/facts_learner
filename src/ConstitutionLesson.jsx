@@ -90,9 +90,6 @@ export default function ConstitutionLesson({ fact, narration, Heading, MarkdownC
       </li>)}</ol></details>}
       {lesson.deeper_detail.map((item, i) => <details className="physics-details" key={i}><summary>{item.title}</summary>{markdown(item.explanation)}</details>)}
     </Section>}
-    <Section {...props} id="constitution-check" title="Check your understanding"><p className="physics-note">Think it through, then open the answer. Nothing is scored or saved.</p>
-      {lesson.knowledge_checks.map(check => <div className="physics-check" key={check.id}><h3 data-narration-content>{check.question}</h3><details className="physics-details"><summary>Reveal answer and explanation</summary><Text>{check.answer}</Text><Text>{check.explanation}</Text></details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep these ideas"><Bullets items={lesson.takeaways} />
       {list(lesson.related_concepts).length > 0 && <div className="physics-next"><h3>Explore a connected idea</h3><ul>{lesson.related_concepts.map(topic => <li key={topic}><Link to={archiveUrl('indian_constitution',topic)}>{topic}</Link></li>)}</ul><p className="physics-note">Searches the Constitution archive; a matching article may not be available yet.</p></div>}
     </Section>

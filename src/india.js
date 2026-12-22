@@ -15,7 +15,7 @@ export function hasIndiaLesson(fact) {
     && l.case_study && ['title','place','story','what_it_shows'].every(key=>text(l.case_study[key]))
     && records(l.timeline,['period','event','significance']) && text(l.wider_connections?.explanation) && texts(l.wider_connections.examples)
     && records(l.nuances,['idea','clarification']) && records(l.photos,['id','section_id','subject','kind','query'])
-    && records(l.knowledge_checks,['question','answer','explanation']) && texts(l.takeaways) && texts(l.related_topics))
+     && texts(l.takeaways) && texts(l.related_topics))
 }
 export function indiaPhotos(fact, sectionId) {
   return (fact?.india_lesson?.photos || []).flatMap((request,index) => {

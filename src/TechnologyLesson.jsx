@@ -57,9 +57,6 @@ export default function TechnologyLesson({fact,narration,Heading,MarkdownContent
       {l.optional_depth.length>0&&<div className="technology-explanation"><h3>A little more detail</h3>{l.optional_depth.map((item,i)=><details className="physics-details" key={i}><summary>{item.title}</summary>{text(item.explanation)}</details>)}</div>}
     </Section>
     {scenes.length>0&&<Section {...props} id="technology-photographs" title="A closer look at the technology">{scenes.length===1?<Photo image={scenes[0]} onOpenImage={onOpenImage}/>:<CountryCarousel images={scenes} label="Photographs of this technology and its parts" onOpenImage={onOpenImage}/>}</Section>}
-    <Section {...props} id="technology-check" title="Check your understanding">
-      {l.knowledge_checks.map((item,i)=><div className="physics-check" key={i}><h3 data-narration-content>{item.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(item.answer)}{text(item.explanation)}</details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep the main idea">
       {bullets(l.takeaways)}{l.related_topics.length>0&&<div className="physics-next"><h3>Explore another system</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('technology',topic)}>{topic}</Link></li>)}</ul></div>}
     </Section>

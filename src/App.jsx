@@ -282,7 +282,7 @@ function collectNarrationSentences(source) {
     : [...source.querySelectorAll('[data-narration-content]')]
 
   return elements.flatMap((element) => {
-    // Lesson answers and optional detail stay opt-in during section playback.
+    // Optional details stay opt-in during section playback.
     if (element.closest('.physics-lesson') && element.closest('details:not([open])')) return []
     // Keep the DOM text unchanged so sentence offsets line up with the text
     // nodes used by highlightSentence, including Markdown whitespace.
@@ -1148,33 +1148,33 @@ function FactView({ fact, onReset, onBack }) {
             {fact.nature_lesson.natural_connections.length>0&&<a href="#nature-connections">Connections</a>}
             <a href="#nature-example">Real example</a>
             {fact.nature_lesson.notice_it_yourself&&<a href="#nature-observation">Notice it yourself</a>}
-            <a href="#nature-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isAgricultureLesson ? <>
             <a href="#agriculture-context">Field context</a>
             <a href="#agriculture-process">How it works</a>
             <a href="#agriculture-case">Indian example</a>
             <a href="#agriculture-tradeoffs">Trade-offs</a>
             <a href="#agriculture-limits">Limits</a>
-            <a href="#agriculture-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isEconomicsLesson ? <>
             <a href="#economics-mechanism">Follow the change</a>
             <a href="#economics-example">Example</a>
             {fact.economics_lesson.distributional_effects.length > 0 && <a href="#economics-effects">People & effects</a>}
             {fact.economics_lesson.real_world_case && <a href="#economics-case">Real example</a>}
             <a href="#economics-limits">Limits</a>
-            <a href="#economics-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isTechnologyLesson ? <>
             <a href="#technology-system">System</a>
             <a href="#technology-walkthrough">How it works</a>
             <a href="#technology-example">Example</a>
             <a href="#technology-tradeoffs">Trade-offs</a>
-            <a href="#technology-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isGeographyLesson ? <>
             <a href="#geography-location">Location</a>
             <a href="#geography-process">Explanation</a>
             <a href="#geography-example">Real example</a>
             {fact.geography_lesson.human_connections.length>0&&<a href="#geography-people">People & place</a>}
-            <a href="#geography-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isFashionLesson ? <>
             <a href="#fashion-recognition">Look closely</a>
             <a href="#fashion-context">Story</a>
@@ -1192,7 +1192,7 @@ function FactView({ fact, onReset, onBack }) {
             <a href="#india-background">Context</a>
             <a href="#india-explanation">Explore the idea</a>
             <a href="#india-case-study">A closer look</a>
-            <a href="#india-check">Remember</a>
+            <a href="#remember">Remember</a>
           </> : isCountryProfile ? <>
             <a href="#country-essentials">Essentials & map</a>
             <a href="#country-life">Life & stories</a>
@@ -1202,30 +1202,29 @@ function FactView({ fact, onReset, onBack }) {
             <a href="#law-applies">When it applies</a>
             <a href="#law-explanation">Explanation</a>
             <a href="#law-example">Example</a>
-            <a href="#law-check">Check understanding</a>
+            <a href="#remember">Takeaways</a>
           </> : isConstitutionLesson ? <>
             <a href="#constitution-idea">Plain meaning</a>
             <a href="#constitution-basis">The provision</a>
             <a href="#constitution-example">Example</a>
             <a href="#constitution-limits">Limits</a>
-            <a href="#constitution-check">Check understanding</a>
+            <a href="#remember">Takeaways</a>
           </> : isPsychologyLesson ? <>
             <a href="#psychology-idea">The idea</a>
             <a href="#psychology-explanation">Explanation</a>
             <a href="#psychology-evidence">Evidence</a>
             <a href="#psychology-limits">Limits</a>
-            <a href="#psychology-check">Check understanding</a>
+            <a href="#remember">Takeaways</a>
           </> : isBiologyLesson ? <>
             <a href="#biology-idea">The idea</a>
             <a href="#biology-players">Key players</a>
             <a href="#biology-explanation">How it works</a>
             <a href="#biology-change">Change a condition</a>
-            <a href="#biology-check">Check understanding</a>
+            <a href="#remember">Takeaways</a>
           </> : isPhysicsLesson ? <>
             <a href="#physics-idea">The idea</a>
             <a href="#physics-explanation">Why it happens</a>
             <a href="#physics-example">Example</a>
-            <a href="#physics-check">Check understanding</a>
             <a href="#remember">Remember</a>
           </> : <>
           {!explanationFirst && (fact.training_guide || fact.nutrition_guide) && <a href="#practice">{fact.nutrition_guide ? 'Food & portions' : 'Practice guide'}</a>}
@@ -1240,8 +1239,7 @@ function FactView({ fact, onReset, onBack }) {
       </nav>}
 
       <div className="fact-body">
-        <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
-          onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}>
+        <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}>
         {isIndianPoliticsLesson ? <IndianPoliticsLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isHistoryLesson ? <HistoryLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCultureLesson ? <CultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isDrinksLesson ? <DrinksLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isNatureLesson ? <NatureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isAgricultureLesson ? <AgricultureLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isEconomicsLesson ? <EconomicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isTechnologyLesson ? <TechnologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isGeographyLesson ? <GeographyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFashionLesson ? <FashionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isFoodLesson ? <FoodLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndiaLesson ? <IndiaLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isCountryProfile ? <CountryProfile fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isIndianLawLesson ? <IndianLawLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isConstitutionLesson ? <ConstitutionLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPsychologyLesson ? <PsychologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isBiologyLesson ? <BiologyLesson fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : isPhysicsLesson ? <PhysicsLesson sharedLearning={Boolean(learning)} fact={fact} narration={narration} Heading={NarratedHeading} MarkdownContent={MarkdownContent} onOpenImage={setEnlargedImage} /> : <>
         <section className="fact-overview" id="overview" ref={overviewRef}>
           <NarratedHeading narrationId="overview" narration={narration} targetRef={overviewRef}>The short version</NarratedHeading>
@@ -1691,7 +1689,6 @@ function MythBusterView({ fact, onReset, onBack }) {
 
       <div className="fact-body mythbuster-body">
         <LearningReader fact={fact} learning={learning} Heading={NarratedHeading} narration={narration}
-          onOpenImage={setEnlargedImage} onChangeDepth={stopNarration}
           verdict={learning && <VerdictBadge verdict={fact.verdict} confidence={fact.verdict_confidence} />}
           evidence={hasEvidence && fact.debunk_evidence.map((item, i) => <EvidenceCard key={i} item={item} fact={fact} />)}>
         {/* Myth vs Truth */}
@@ -1939,7 +1936,7 @@ function MythBusterView({ fact, onReset, onBack }) {
         <ImageStatus fact={fact} />
         <footer className="fact-end mythbuster-end">
           <span aria-hidden="true" />
-          <p>{learning ? 'What evidence would change your mind?' : 'Every myth busted is a step toward clearer thinking.'}</p>
+          {!learning && <p>Every myth busted is a step toward clearer thinking.</p>}
           <button type="button" onClick={leaveFact}>{learning ? 'Explore another claim' : 'Bust another myth'} <ArrowIcon /></button>
         </footer>
         <span className="sr-only" role="status" aria-live="polite">{narrationState.error}</span>

@@ -3,7 +3,7 @@ export const list = (value) => Array.isArray(value) ? value : []
 
 export function hasPhysicsLesson(fact) {
   const lesson = fact?.physics_lesson
-  const collections = ['prerequisites', 'key_terms', 'explanation_steps', 'mathematics', 'misconceptions', 'applications', 'knowledge_checks']
+  const collections = ['prerequisites', 'key_terms', 'explanation_steps', 'mathematics', 'misconceptions', 'applications']
   if (collections.some(key => lesson?.[key] != null && (!Array.isArray(lesson[key]) || lesson[key].some(item => !item || typeof item !== 'object')))) return false
   if (['givens', 'calculations'].some(key => lesson?.worked_example?.[key] != null && (!Array.isArray(lesson.worked_example[key]) || lesson.worked_example[key].some(item => !item || typeof item !== 'object')))) return false
   if (list(lesson?.mathematics).some(equation => list(equation.symbols).some(symbol => !symbol || typeof symbol !== 'object'))) return false

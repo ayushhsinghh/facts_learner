@@ -68,10 +68,6 @@ export default function IndianLawLesson({ fact, narration, Heading, MarkdownCont
       {l.commentary.map((item, i) => <details className="physics-details" key={`commentary-${i}`}><summary>Commentary: {item.title}</summary>{markdown(item.explanation)}<h4>Limits of this commentary</h4><Text>{item.limits}</Text></details>)}
       {l.deeper_detail.map((item, i) => <details className="physics-details" key={`detail-${i}`}><summary>{item.title}</summary>{markdown(item.explanation)}</details>)}
     </Section>
-    <Section {...props} id="law-check" title="Check your understanding">
-      <p className="physics-note">Think it through, then reveal the answer. Nothing is scored or saved.</p>
-      {l.knowledge_checks.map(check => <div className="physics-check" key={check.id}><h3 data-narration-content>{check.question}</h3><details className="physics-details"><summary>Reveal answer and explanation</summary><Text>{check.answer}</Text><Text>{check.explanation}</Text></details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep these ideas"><Bullets items={l.takeaways} />
       {l.related_concepts.length > 0 && <div className="physics-next"><h3>Explore a connected idea</h3><ul>{l.related_concepts.map(topic => <li key={topic}><Link to={archiveUrl('indian_laws', topic)}>{topic}</Link></li>)}</ul><p className="physics-note">Searches the Indian Laws archive; a matching article may not be available yet.</p></div>}
     </Section>

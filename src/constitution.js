@@ -13,7 +13,7 @@ export function hasConstitutionLesson(fact) {
     && Object.hasOwn(CONSTITUTION_TYPES, lesson?.lesson_type) && typeof lesson.question === 'string'
     && typeof lesson.opening_scenario?.situation === 'string' && typeof lesson.big_idea?.explanation === 'string'
     && Boolean(lesson.worked_example && lesson.scope_and_limits)
-    && ['constitutional_basis', 'explanation_steps', 'common_confusions', 'amendment_timeline', 'key_terms', 'deeper_detail', 'knowledge_checks'].every(key => objects(lesson[key]))
+    && ['constitutional_basis', 'explanation_steps', 'common_confusions', 'amendment_timeline', 'key_terms', 'deeper_detail'].every(key => objects(lesson[key]))
     && lesson.constitutional_basis.length > 0 && lesson.explanation_steps.length > 0
     && lesson.explanation_steps.every(step => Array.isArray(step.basis_ids))
 }

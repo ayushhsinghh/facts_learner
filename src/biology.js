@@ -11,7 +11,7 @@ export function hasBiologyLesson(fact) {
   return fact?.category === 'biology' && fact.schema_version === '2.0' && fact.article_type === 'biology_lesson'
     && Boolean(BIOLOGY_TYPES[lesson?.lesson_type]) && typeof lesson.question === 'string'
     && typeof lesson.big_idea?.explanation === 'string' && Boolean(lesson.context && lesson.worked_example && lesson.change_scenario && lesson.evidence_and_limits)
-    && ['key_players', 'explanation_steps', 'misconceptions', 'key_terms', 'deeper_detail', 'knowledge_checks'].every(key => objects(lesson[key]))
+    && ['key_players', 'explanation_steps', 'misconceptions', 'key_terms', 'deeper_detail'].every(key => objects(lesson[key]))
     && lesson.explanation_steps.length > 0 && lesson.explanation_steps.every(step => Array.isArray(step.player_ids))
     && objects(lesson.evidence_and_limits.evidence)
 }

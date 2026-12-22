@@ -57,9 +57,6 @@ export default function IndiaLesson({fact,narration,Heading,MarkdownContent,onOp
       {body(l.wider_connections.explanation)}<Bullets items={l.wider_connections.examples}/>{photos('connections')}
       {l.nuances.map((item,index)=><div className="india-nuance" key={index}><h3>{item.idea}</h3>{body(item.clarification)}</div>)}
     </Section>
-    <Section {...props} id="india-check" title="Check your understanding">
-      {l.knowledge_checks.map((check,index)=><div className="physics-check" key={index}><h3 data-narration-content>{check.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{body(check.answer)}{body(check.explanation)}</details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep these ideas">
       <Bullets items={l.takeaways}/>{l.related_topics.length>0&&<div className="physics-next"><h3>Follow your curiosity</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('india',topic)}>{topic}</Link></li>)}</ul></div>}
     </Section>

@@ -53,9 +53,6 @@ export default function GeographyLesson({fact,narration,Heading,MarkdownContent,
       {l.limits.length>0&&<div className="geography-explanation"><h3>Where this explanation has limits</h3>{bullets(l.limits)}</div>}
     </Section>}
     {scenes.length>0&&<Section {...props} id="geography-photographs" title="See the landscape more closely">{scenes.length===1?<Photo image={scenes[0]} onOpenImage={onOpenImage}/>:<CountryCarousel images={scenes} label="Photographs of this geographic feature and its examples" onOpenImage={onOpenImage}/>}</Section>}
-    <Section {...props} id="geography-check" title="Check your understanding">
-      {l.knowledge_checks.map((item,i)=><div className="physics-check" key={i}><h3 data-narration-content>{item.question}</h3><details className="physics-details"><summary>Reveal answer</summary>{text(item.answer)}{text(item.explanation)}</details></div>)}
-    </Section>
     <Section {...props} id="remember" title="Keep these ideas">
       {bullets(l.takeaways)}{l.related_topics.length>0&&<div className="physics-next"><h3>Explore a related question</h3><ul>{l.related_topics.map(topic=><li key={topic}><Link to={archiveUrl('geography',topic)}>{topic}</Link></li>)}</ul></div>}
     </Section>
